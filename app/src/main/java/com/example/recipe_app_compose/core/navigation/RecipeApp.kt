@@ -32,6 +32,12 @@ import org.koin.compose.koinInject
 /*
 File for Navigation.
  */
+/**
+ * Connects Android recipe destinations to shared state and passes selected recipes between screens.
+ *
+ * @author Stefan Bayne
+ * @since 2024-09-23
+ */
 @Composable
 fun RecipeApp(navController: NavHostController, modifier: Modifier) {
     val recipeViewModel: RecipeViewModel = koinViewModel()

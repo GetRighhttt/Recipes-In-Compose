@@ -28,6 +28,12 @@ import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.darwin.NSObject
 import kotlin.coroutines.resume
 
+/**
+ * Connects shared location state to Core Location and iOS authorization callbacks.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-22
+ */
 @Composable
 actual fun rememberLocationAccess(): LocationAccess {
     val access = remember { IosLocationAccess() }

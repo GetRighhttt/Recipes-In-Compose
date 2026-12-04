@@ -46,6 +46,12 @@ import com.example.recipe_app_compose.ui.theme.AppSizes
 import com.example.recipe_app_compose.ui.theme.AppSpacing
 import org.koin.compose.viewmodel.koinViewModel
 
+/**
+ * Shows the featured meal, lets the user request another one, and reflects whether it is saved.
+ *
+ * @author Stefan Bayne
+ * @since 2024-09-21
+ */
 @Composable
 fun RandomMealPage(
     viewModel: RecipeViewModel,

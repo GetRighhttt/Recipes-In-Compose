@@ -16,9 +16,10 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 /**
- * Android-only construction details. The interfaces consumed by ViewModels are
- * already shared, so their iOS implementations can replace only these bindings
- * rather than reproducing ViewModel wiring.
+ * Provides the Android implementations of the shared dependencies used by the ViewModels.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-22
  */
 val androidAppModule = module {
     single { RecipeNavigationSelection() }

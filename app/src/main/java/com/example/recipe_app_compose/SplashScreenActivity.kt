@@ -14,6 +14,12 @@ import com.example.recipe_app_compose.core.onboarding.resolveStartupDestination
 import com.example.recipe_app_compose.ui.theme.AppTheme
 import kotlinx.coroutines.launch
 
+/**
+ * Routes launch to onboarding or the recipe activity using the stored completion flag.
+ *
+ * @author Stefan Bayne
+ * @since 2024-10-01
+ */
 @SuppressLint("CustomSplashScreen")
 class SplashScreenActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

@@ -8,6 +8,12 @@ import android.provider.Settings
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 
+/**
+ * Lists the precise and approximate permissions for Android's foreground location request.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-15
+ */
 fun foregroundLocationPermissions(): Array<String> = arrayOf(
     Manifest.permission.ACCESS_FINE_LOCATION,
     Manifest.permission.ACCESS_COARSE_LOCATION,

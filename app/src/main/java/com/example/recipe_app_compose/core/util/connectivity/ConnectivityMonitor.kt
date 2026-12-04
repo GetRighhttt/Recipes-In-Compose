@@ -22,6 +22,12 @@ enum class ConnectivityStatus {
     Unavailable,
 }
 
+/**
+ * Maps Android network changes to the connectivity state observed by Compose.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-15
+ */
 class ConnectivityMonitor(context: Context) {
     private val connectivityManager =
         context.applicationContext.getSystemService(ConnectivityManager::class.java)

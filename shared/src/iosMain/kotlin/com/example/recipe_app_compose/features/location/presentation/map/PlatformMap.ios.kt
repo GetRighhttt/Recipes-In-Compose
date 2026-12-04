@@ -30,6 +30,12 @@ import platform.UIKit.UITapGestureRecognizer
 import platform.Foundation.NSSelectorFromString
 import platform.darwin.NSObject
 
+/**
+ * Hosts a MapKit view in Compose and passes selected coordinates to the shared screen.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-22
+ */
 @OptIn(ExperimentalForeignApi::class)
 @Composable
 actual fun PlatformLocationMap(

@@ -24,7 +24,12 @@ private val locationDataStore by lazy {
     createPreferenceDataStore("location_preferences")
 }
 
-/** iOS contributes file locations; common code owns preference keys and behavior. */
+/**
+ * iOS contributes file locations; common code owns preference keys and behavior.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-22
+ */
 val iosPersistenceModule = module {
     single { buildRandomMealDatabase(getRandomMealDatabaseBuilder()) }
     single { get<RandomMealDatabase>().randomMealDao() }

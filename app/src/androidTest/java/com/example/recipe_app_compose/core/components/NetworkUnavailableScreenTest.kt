@@ -8,6 +8,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
+/**
+ * Checks that retry and settings actions reach their callbacks on the offline screen.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-15
+ */
 class NetworkUnavailableScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()

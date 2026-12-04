@@ -26,6 +26,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.recipe_app_compose.R
 
+/**
+ * Gives users a way to retry the recipe flow or open Android network settings.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-15
+ */
 @Composable
 fun NetworkUnavailableScreen(
     onRetry: () -> Unit,

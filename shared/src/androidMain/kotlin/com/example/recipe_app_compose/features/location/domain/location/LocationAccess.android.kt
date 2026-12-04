@@ -31,6 +31,12 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
+/**
+ * Connects shared location state to Android permission requests and the device location provider.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-22
+ */
 @Composable
 actual fun rememberLocationAccess(): LocationAccess {
     val context = androidx.compose.ui.platform.LocalContext.current

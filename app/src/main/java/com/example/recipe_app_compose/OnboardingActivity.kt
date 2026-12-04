@@ -8,6 +8,12 @@ import androidx.activity.enableEdgeToEdge
 import com.example.recipe_app_compose.features.onboarding.presentation.OnboardingScreen
 import com.example.recipe_app_compose.ui.theme.AppTheme
 
+/**
+ * Hosts shared onboarding and opens the recipe activity when the user finishes.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-21
+ */
 class OnboardingActivity : ComponentActivity() {
     private var isStartingHandoff = false
 
