@@ -4,47 +4,79 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Storefront
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Storefront
-import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalDrawerSheet
-import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.NavigationDrawerItemDefaults
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberDrawerState
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberTopAppBarState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
@@ -59,9 +91,16 @@ import com.example.recipe_app_compose.core.onboarding.OnboardingPreferences
 import com.example.recipe_app_compose.core.util.connectivity.ConnectivityStatus
 import com.example.recipe_app_compose.core.util.connectivity.openNetworkSettings
 import com.example.recipe_app_compose.core.util.connectivity.rememberConnectivityMonitor
+import com.example.recipe_app_compose.features.categories.presentation.view.ScreenInfoPage
+import com.example.recipe_app_compose.features.categories.presentation.view.ScreenInfoSheet
+import com.example.recipe_app_compose.features.categories.presentation.viewmodel.DatabaseViewModel
+import com.example.recipe_app_compose.features.categories.presentation.viewmodel.RecipeViewModel
 import com.example.recipe_app_compose.features.onboarding.presentation.OnboardingCompletionOverlay
+import com.example.recipe_app_compose.ui.theme.AppSpacing
+import com.example.recipe_app_compose.ui.theme.CHROME_CONTAINER_ALPHA
 import com.example.recipe_app_compose.ui.theme.AppTheme
 import kotlinx.coroutines.launch
+import org.koin.compose.viewmodel.koinViewModel
 
 /**
  * Hosts the Android recipe flow and observes network availability for offline recovery.
@@ -89,6 +128,7 @@ class MainActivity : ComponentActivity() {
             val isConnected = connectionState == ConnectivityStatus.Available
 
             val navController = rememberNavController()
+            var openInfoPage by rememberSaveable { mutableStateOf<ScreenInfoPage?>(null) }
             var showOnboardingCompletion by rememberSaveable {
                 mutableStateOf(
                     intent.getBooleanExtra(EXTRA_SHOW_ONBOARDING_COMPLETION, false)
@@ -104,26 +144,31 @@ class MainActivity : ComponentActivity() {
                 }
             } else {
                 AppTheme {
-                    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
-                    val scope = rememberCoroutineScope()
+                    val recipeViewModel: RecipeViewModel = koinViewModel()
                     val currentBackStackEntry by navController.currentBackStackEntryAsState()
                     val currentRoute = currentBackStackEntry?.destination?.route
-                    val selectedItemIndex = when (currentRoute) {
-                        CategoryScreen.InfoScreen.route -> 1
-                        else -> 0
-                    }
-                    val drawerRoutes = setOf(
-                        CategoryScreen.RecipeScreen.route,
-                        CategoryScreen.InfoScreen.route,
-                    )
                     val primaryRoutes = setOf(
-                        CategoryScreen.RecipeScreen.route,
                         CategoryScreen.IngredientScreen.route,
                         CategoryScreen.NearbyScreen.route,
                         CategoryScreen.FavoriteScreen.route,
                     )
-                    val isDrawerDestination = currentRoute == null || currentRoute in drawerRoutes
-                    val isPrimaryDestination = currentRoute in primaryRoutes
+                    val isExplore = currentRoute == null || currentRoute == CategoryScreen.RecipeScreen.route
+                    val isPrimaryDestination = isExplore || currentRoute in primaryRoutes
+                    val compactTopBar = currentRoute == CategoryScreen.IngredientScreen.route ||
+                        currentRoute == CategoryScreen.NearbyScreen.route
+                    val scrollsBehindTopBar = when (currentRoute) {
+                        CategoryScreen.IngredientScreen.route,
+                        CategoryScreen.NearbyScreen.route,
+                        CategoryScreen.MapScreen.route -> false
+                        else -> true
+                    }
+                    val infoPage = when {
+                        isExplore -> ScreenInfoPage.Explore
+                        currentRoute == CategoryScreen.IngredientScreen.route -> ScreenInfoPage.Search
+                        currentRoute == CategoryScreen.NearbyScreen.route -> ScreenInfoPage.Nearby
+                        currentRoute == CategoryScreen.FavoriteScreen.route -> ScreenInfoPage.Saved
+                        else -> null
+                    }
                     val screenTitle = when (currentRoute) {
                         CategoryScreen.DetailScreen.route -> R.string.category_details
                         CategoryScreen.RandomMealScreen.route -> R.string.featured_dish
@@ -131,23 +176,18 @@ class MainActivity : ComponentActivity() {
                         CategoryScreen.IngredientDetailScreen.route -> R.string.recipe_details
                         CategoryScreen.FavoriteDetailScreen.route -> R.string.recipe_details
                         CategoryScreen.FavoriteScreen.route -> R.string.saved
-                        CategoryScreen.InfoScreen.route -> R.string.info
                         CategoryScreen.NearbyScreen.route -> R.string.nearby
                         CategoryScreen.MapScreen.route -> R.string.shop_location
                         else -> R.string.explore
                     }
+                    val centerTopBar = isExplore || when (currentRoute) {
+                        CategoryScreen.DetailScreen.route,
+                        CategoryScreen.RandomMealScreen.route,
+                        CategoryScreen.IngredientDetailScreen.route,
+                        CategoryScreen.FavoriteDetailScreen.route -> true
+                        else -> false
+                    }
 
-                    val items = listOf(
-                        NavigationItem(
-                            title = stringResource(R.string.home),
-                            selectedIcon = Icons.Filled.Home,
-                            unselectedIcon = Icons.Outlined.Home,
-                        ), NavigationItem(
-                            title = stringResource(R.string.info),
-                            selectedIcon = Icons.Filled.Info,
-                            unselectedIcon = Icons.Outlined.Info
-                        )
-                    )
                     val primaryItems = listOf(
                         CategoryScreen.RecipeScreen.route to NavigationItem(
                             title = stringResource(R.string.explore),
@@ -155,8 +195,8 @@ class MainActivity : ComponentActivity() {
                             unselectedIcon = Icons.Outlined.Home,
                         ),
                         CategoryScreen.IngredientScreen.route to NavigationItem(
-                            title = stringResource(R.string.search_dishes),
-                            selectedIcon = Icons.Filled.Search,
+                            title = stringResource(R.string.search),
+                            selectedIcon = Icons.Outlined.Search,
                             unselectedIcon = Icons.Outlined.Search,
                         ),
                         CategoryScreen.NearbyScreen.route to NavigationItem(
@@ -170,122 +210,128 @@ class MainActivity : ComponentActivity() {
                             unselectedIcon = Icons.Outlined.FavoriteBorder,
                         ),
                     )
-                    ModalNavigationDrawer(
-                        drawerContent = {
-                            ModalDrawerSheet {
-                                Spacer(modifier = Modifier.height(16.dp))
-                                items.forEachIndexed { index, item ->
-                                    NavigationDrawerItem(
-                                        label = {
-                                            Text(
-                                                text = item.title,
-                                                style = MaterialTheme.typography.titleMedium
-                                            )
-                                        },
-                                        selected = index == selectedItemIndex,
-                                        onClick = {
-                                            scope.launch {
-                                                drawerState.close()
-                                            }
-                                            val route = when (index) {
-                                                1 -> CategoryScreen.InfoScreen.route
-                                                else -> CategoryScreen.RecipeScreen.route
-                                            }
-                                            navController.navigate(route) {
-                                                popUpTo(CategoryScreen.RecipeScreen.route) {
-                                                    saveState = true
-                                                }
-                                                launchSingleTop = true
-                                                restoreState = true
-                                            }
-                                        },
-                                        icon = {
-                                            Icon(
-                                                imageVector = if (index == selectedItemIndex) {
-                                                    item.selectedIcon
-                                                } else item.unselectedIcon,
-                                                contentDescription = item.title
-                                            )
-                                        },
-                                        modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
-                                    )
+                    val scrollBehavior = if (scrollsBehindTopBar) {
+                        val topBarState = key(currentBackStackEntry?.id) { rememberTopAppBarState() }
+                        TopAppBarDefaults.pinnedScrollBehavior(topBarState)
+                    } else {
+                        null
+                    }
+                    val toolbarSurface = MaterialTheme.colorScheme.surface
+                    val topBarColors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = toolbarSurface.copy(alpha = CHROME_CONTAINER_ALPHA),
+                        scrolledContainerColor = toolbarSurface.copy(alpha = 0.86f),
+                    )
+                    val scrollModifier = scrollBehavior?.let {
+                        Modifier.nestedScroll(it.nestedScrollConnection)
+                    } ?: Modifier
+                    val contentUnderlapsTopBar by remember(scrollBehavior) {
+                        derivedStateOf { (scrollBehavior?.state?.overlappedFraction ?: 0f) > 0.01f }
+                    }
+                    val topBarElevation by animateDpAsState(
+                        targetValue = if (contentUnderlapsTopBar) 4.dp else 0.dp,
+                        animationSpec = tween(durationMillis = 180),
+                        label = "Top bar elevation",
+                    )
+                    val topBarModifier = if (scrollsBehindTopBar) {
+                        Modifier.graphicsLayer {
+                            shadowElevation = topBarElevation.toPx()
+                        }
+                    } else {
+                        Modifier
+                    }
+                    Scaffold(
+                        modifier = Modifier.fillMaxSize().then(scrollModifier),
+                        topBar = {
+                            val navigationIcon: @Composable () -> Unit = {
+                                if (!isPrimaryDestination) {
+                                    IconButton(onClick = { navController.popBackStack() }) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                            contentDescription = stringResource(R.string.back),
+                                        )
+                                    }
                                 }
+                            }
+                            val actions: @Composable RowScope.() -> Unit = {
+                                if (infoPage != null) {
+                                    ScreenInfoButton(infoPage) { openInfoPage = infoPage }
+                                }
+                                if (currentRoute == CategoryScreen.RandomMealScreen.route) {
+                                    FeaturedDishRefreshAction(recipeViewModel)
+                                }
+                            }
+                            if (centerTopBar) {
+                                CenterAlignedTopAppBar(
+                                    modifier = topBarModifier,
+                                    colors = topBarColors,
+                                    scrollBehavior = scrollBehavior,
+                                    title = {
+                                        Text(
+                                            text = stringResource(screenTitle),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.SemiBold,
+                                        )
+                                    },
+                                    navigationIcon = navigationIcon,
+                                    actions = actions,
+                                )
+                            } else {
+                                TopAppBar(
+                                    modifier = topBarModifier,
+                                    expandedHeight = if (compactTopBar) 56.dp else TopAppBarDefaults.TopAppBarExpandedHeight,
+                                    colors = topBarColors,
+                                    scrollBehavior = scrollBehavior,
+                                    title = {
+                                        Text(
+                                            text = stringResource(screenTitle),
+                                            style = if (compactTopBar) {
+                                                MaterialTheme.typography.titleMedium
+                                            } else {
+                                                MaterialTheme.typography.titleLarge
+                                            },
+                                        )
+                                    },
+                                    navigationIcon = navigationIcon,
+                                    actions = actions,
+                                )
                             }
                         },
-                        drawerState = drawerState,
-                        gesturesEnabled = isDrawerDestination,
-                    ) {
-                        Scaffold(modifier = Modifier.fillMaxSize(), topBar = {
-                            TopAppBar(
-                                title = {
-                                    if (currentRoute != CategoryScreen.RecipeScreen.route) {
-                                        Text(
-                                            stringResource(screenTitle),
-                                            style = MaterialTheme.typography.titleLarge,
-                                        )
-                                    }
-                                },
-                                navigationIcon = {
-                                    when {
-                                        isDrawerDestination -> IconButton(onClick = {
-                                            scope.launch {
-                                                if (drawerState.isClosed) {
-                                                    drawerState.open()
-                                                } else {
-                                                    drawerState.close()
-                                                }
-                                            }
-                                        }) {
-                                            Icon(
-                                                imageVector = Icons.Default.Menu,
-                                                contentDescription = stringResource(R.string.menu),
-                                            )
-                                        }
-
-                                        !isPrimaryDestination -> IconButton(onClick = {
-                                            navController.popBackStack()
-                                        }) {
-                                            Icon(
-                                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                                contentDescription = stringResource(R.string.back),
-                                            )
-                                        }
-                                    }
-                                },
-                            )
-                        }, bottomBar = {
+                        bottomBar = {
                             if (isPrimaryDestination) {
-                                NavigationBar(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                                ) {
-                                    primaryItems.forEach { (route, item) ->
-                                        val selected = currentRoute == route
-                                        NavigationBarItem(
-                                            selected = selected,
-                                            onClick = {
-                                                navController.navigateToPrimaryDestination(route)
-                                            },
-                                            icon = {
-                                                Icon(
-                                                    imageVector = if (selected) {
-                                                        item.selectedIcon
-                                                    } else {
-                                                        item.unselectedIcon
-                                                    },
-                                                    contentDescription = item.title,
-                                                )
-                                            },
-                                            label = { Text(item.title) },
-                                        )
-                                    }
-                                }
+                                RecipeBottomBar(
+                                    items = primaryItems,
+                                    selectedRoute = currentRoute ?: CategoryScreen.RecipeScreen.route,
+                                    onSelect = navController::navigateToPrimaryDestination,
+                                )
                             }
-                        }) { innerPadding ->
-                            RecipeApp(
-                                navController = navController,
-                                modifier = Modifier.padding(innerPadding)
-                            )
+                        },
+                    ) { innerPadding ->
+                        val layoutDirection = LocalLayoutDirection.current
+                        RecipeApp(
+                            navController = navController,
+                            recipeViewModel = recipeViewModel,
+                            modifier = Modifier
+                                .padding(
+                                    start = innerPadding.calculateStartPadding(layoutDirection),
+                                    end = innerPadding.calculateEndPadding(layoutDirection),
+                                    bottom = if (isPrimaryDestination) 0.dp else innerPadding.calculateBottomPadding(),
+                                )
+                                .consumeWindowInsets(innerPadding),
+                            toolbarPadding = innerPadding,
+                        )
+                    }
+                    openInfoPage?.let { page ->
+                        val savedEntry = currentBackStackEntry?.takeIf {
+                            page == ScreenInfoPage.Saved &&
+                                it.destination.route == CategoryScreen.FavoriteScreen.route
                         }
+                        ScreenInfoSheet(
+                            page = page,
+                            onDismiss = { openInfoPage = null },
+                            savedViewModel = savedEntry?.let {
+                                koinViewModel<DatabaseViewModel>(viewModelStoreOwner = it)
+                            },
+                        )
                     }
                 }
             }
@@ -304,6 +350,147 @@ class MainActivity : ComponentActivity() {
                         },
                     )
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RecipeBottomBar(
+    items: List<Pair<String, NavigationItem>>,
+    selectedRoute: String,
+    onSelect: (String) -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val indicatorColor = colors.inverseSurface.copy(alpha = 0.12f)
+        .compositeOver(colors.surfaceContainerLowest)
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(
+                start = AppSpacing.Medium,
+                top = 2.dp,
+                end = AppSpacing.Medium,
+                bottom = AppSpacing.ExtraSmall,
+            ),
+        shape = RoundedCornerShape(50),
+        color = colors.surfaceContainerLowest.copy(alpha = CHROME_CONTAINER_ALPHA),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().selectableGroup()
+                .padding(horizontal = AppSpacing.ExtraSmall, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            items.forEach { (route, item) ->
+                val selected = selectedRoute == route
+                val interactionSource = remember { MutableInteractionSource() }
+                val pressed by interactionSource.collectIsPressedAsState()
+                val focused by interactionSource.collectIsFocusedAsState()
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 56.dp)
+                        .selectable(
+                            selected = selected,
+                            role = Role.Tab,
+                            interactionSource = interactionSource,
+                            indication = null,
+                            onClick = { onSelect(route) },
+                        ),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically),
+                ) {
+                    val iconModifier = Modifier.size(width = 52.dp, height = 30.dp)
+                    Box(
+                        modifier = if (selected || pressed || focused) {
+                            iconModifier.background(indicatorColor, CircleShape)
+                        } else {
+                            iconModifier
+                        },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp),
+                            tint = if (selected) colors.primary else colors.onSurface,
+                        )
+                    }
+                    Text(
+                        text = item.title,
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontSize = 10.sp,
+                            lineHeight = 13.sp,
+                        ),
+                        color = if (selected) colors.primary else colors.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FeaturedDishRefreshAction(viewModel: RecipeViewModel) {
+    val state by viewModel.randUiState.collectAsStateWithLifecycle(
+        minActiveState = Lifecycle.State.RESUMED,
+    )
+    val label = stringResource(R.string.another_dish)
+    IconButton(
+        onClick = viewModel::fetchRandomMeal,
+        enabled = !state.loading,
+        modifier = Modifier.semantics { contentDescription = label },
+    ) {
+        if (state.loading && state.item.isNotEmpty()) {
+            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+        } else {
+            Icon(
+                imageVector = Icons.Default.Refresh,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ScreenInfoButton(page: ScreenInfoPage, onClick: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    val shadowPulse = remember { Animatable(0f) }
+    val shadowColor = MaterialTheme.colorScheme.scrim
+
+    IconButton(
+        onClick = {
+            scope.launch {
+                shadowPulse.animateTo(1f, tween(durationMillis = 75))
+                shadowPulse.animateTo(0f, tween(durationMillis = 220))
+            }
+            onClick()
+        },
+        modifier = Modifier.padding(end = AppSpacing.Small),
+    ) {
+        Surface(
+            modifier = Modifier
+                .size(36.dp)
+                .graphicsLayer {
+                    val progress = shadowPulse.value
+                    val color = shadowColor.copy(alpha = 0.65f + 0.35f * progress)
+                    shape = CircleShape
+                    shadowElevation = (3.dp + 5.dp * progress).toPx()
+                    ambientShadowColor = color
+                    spotShadowColor = color
+                },
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+            contentColor = MaterialTheme.colorScheme.primary,
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Outlined.Info,
+                    contentDescription = stringResource(page.label),
+                    modifier = Modifier.size(20.dp),
+                )
             }
         }
     }

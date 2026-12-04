@@ -1,28 +1,26 @@
-# Recipe Compose
+# Crumbtrail
 
-Recipe Compose began as a project to learn Jetpack Compose. I later added restaurant search and migrated the app to Compose Multiplatform. It runs on Android and iOS with shared UI and state.
+Crumbtrail is a food discovery app for deciding what to eat. Browse for a dish, save the recipe for later, or look for a nearby restaurant when you feel like going out.
 
-Users can browse meals from TheMealDB, save recipes locally, find restaurants through Yelp, and open driving directions from a map. Shared code handles onboarding, search, saved dishes, networking, and persistence. Platform code handles permissions, location, maps, and external navigation.
+The project began as Recipe Compose, a way to learn Jetpack Compose. Today, Android uses Jetpack Compose and iOS uses SwiftUI. Shared Kotlin code handles onboarding, TheMealDB and Yelp requests, search, and saved dishes. Platform code handles permissions, location, maps, and directions.
 
-## App demo
+## App demos
 
-<p align="center">
-  <a href="docs/demo/recipe-compose-demo.m4v">
-    <img src="docs/demo/recipe-compose-demo-preview.png" width="700" alt="Recipe Compose running on Android and iOS" />
-  </a>
-</p>
+Open a walkthrough to see dish discovery and expandable recipe details.
 
-<p align="center">
-  <strong><a href="docs/demo/recipe-compose-demo.m4v">Watch the Android and iOS walkthrough</a></strong>
-</p>
+- [Watch the Android walkthrough](docs/demo/recipe-compose-android.mp4)
+- [Watch the iOS walkthrough](docs/demo/recipe-compose-ios.mp4)
+- [See the Android info-button animation](docs/demo/recipe-compose-android-info.mp4)
+- [See one-tap saving and its animated feedback](docs/demo/crumbtrail-android-saving.mp4)
+- [See the first-run carousel on iOS](docs/screenshots/ios-onboarding.png)
 
 ## Features
 
-- First-run onboarding introduces recipe discovery, saved dishes, and restaurant search.
+- An animated first-run carousel introduces recipe discovery, saved dishes, and restaurant search.
 - Use the navigation bar to switch between recipes, search, nearby restaurants, and saved dishes.
 - Browse recipe categories or search for dishes by name.
-- Read recipe details, open the original source or video, and save recipes locally.
-- Open saved recipes, remove one with confirmation, or swipe to delete it.
+- Expand ingredients and cooking instructions, open the original recipe or video, and save recipes locally with one tap.
+- Remove one recipe from its details or by swiping a row. Clearing the collection from Saved help requires confirmation.
 - Find Yelp restaurants using the device's current location or a city or ZIP code. The app remembers a successful device-location choice for later visits.
 - Search the loaded area by restaurant name or cuisine.
 - View a selected restaurant on an interactive Google Map on Android or native MapKit map on iOS.
@@ -31,20 +29,19 @@ Users can browse meals from TheMealDB, save recipes locally, find restaurants th
 
 ## Implementation
 
-- Compose Multiplatform screens with Material 3.
+- Jetpack Compose with Material 3 on Android and native SwiftUI screens on iOS.
 - Shared stores and Android ViewModels expose UI state through `StateFlow`.
-- Flow collection follows the screen lifecycle.
+- Android collects flows with its lifecycle APIs. The iOS app model receives shared store updates on the main thread.
 - UI events handle retries, searches, refreshes, dialogs, favorites, and navigation.
 - Remote search uses debounce and cancels outdated requests.
 - Shared Ktor clients with `kotlinx.serialization` and Ktor `MockEngine` contract tests.
-- Navigation Compose routes with state passed between destinations.
+- Navigation Compose routes on Android and SwiftUI navigation stacks and tabs on iOS.
 - Shared Compose components for dialogs, media cards, links, lists, and navigation controls.
-- A shared recipe-details page reused by Featured Dish, search results, and saved-dish destinations.
+- Each platform reuses its recipe details layout for featured, searched, and saved dishes.
 - A debug-only preview catalog with sample data and light and dark previews.
 - Feeds, galleries, and saved-dish lists use layouts suited to their content.
-- A shared Material 3 theme defines light and dark colors, typography, spacing, and shapes.
-- A shared startup screen follows the app theme on Android and iOS.
-- Shared screen transitions and a progress indicator driven by animation frames.
+- Material 3 themes on Android and adaptive SwiftUI colors and typography on iOS.
+- Each platform has a branded splash and onboarding transition.
 - Room KMP stores favorites locally, with database construction in each platform's source set.
 - Preferences DataStore stores onboarding completion and the user's choice to use device location.
 - Driving directions use the selected map marker.
@@ -81,28 +78,27 @@ The directions action uses either the restaurant marker or the user-adjusted mar
 
 ## Architecture
 
-The Android and iOS apps use a Kotlin Multiplatform `:shared` library. Common code contains UI, state, repositories, networking, resources, and persistence contracts. Platform source sets and host apps provide lifecycle integration, storage paths, permissions, location, maps, and external navigation.
+The Android and iOS apps use a Kotlin Multiplatform `:shared` library. The library contains the shared stores, repositories, networking, and persistence. It also provides Compose screens and resources used by Android. The iOS host renders SwiftUI screens and connects to the shared stores through `IosRecipeServices`. SwiftUI owns navigation and safe-area layout. The Kotlin bridge delivers store updates on the main thread.
 
 ```mermaid
 flowchart TD
     AndroidHost["Android host<br/>:app"]
-    IOSHost["iOS SwiftUI host<br/>iosApp"]
+    IOSHost["SwiftUI screens and navigation<br/>iosApp"]
+    IOSServices["iOS store bridge<br/>IosRecipeServices"]
 
-    subgraph Shared["Shared Kotlin and Compose Multiplatform module"]
-        Shell["Application shell and navigation"]
-        UI["Compose screens, components, theme, and resources"]
+    subgraph Shared["Kotlin Multiplatform library"]
+        UI["Compose screens and resources used by Android"]
         Stores["StateFlow stores and UI state"]
         Contracts["Domain, repository, and platform contracts"]
         Data["Ktor repositories, Room KMP, and DataStore"]
 
-        Shell --> UI
         UI --> Stores
         Stores --> Contracts
         Contracts --> Data
     end
 
-    AndroidHost --> Shell
-    IOSHost --> Shell
+    AndroidHost --> UI
+    IOSHost --> IOSServices --> Stores
 
     subgraph Remote["Remote services"]
         MealDb["TheMealDB API"]
@@ -133,8 +129,8 @@ flowchart TD
         IOSStorage["iOS Room database path"]
 
         IOSBridge --> IOSLocation
-        IOSBridge --> MapKit
-        IOSBridge --> IOSDirections
+        IOSHost --> MapKit
+        MapKit --> IOSDirections
         IOSBridge --> IOSStorage
     end
 
@@ -147,24 +143,24 @@ RecipeCompose/
 ├── app/                         Installable Android host and Android configuration
 ├── shared/
 │   └── src/
-│       ├── commonMain/          Shared app shell, Compose UI, state, domain, and data
+│       ├── commonMain/          Compose components, shared state, domain, and data
 │       ├── androidMain/         Android location, maps, storage, and back handling
-│       ├── iosMain/             iOS entry point, location, MapKit, and storage
+│       ├── iosMain/             Swift bridge, Core Location, and storage
 │       └── commonTest/          Shared repository, state, persistence, and contract tests
-├── iosApp/                      Installable SwiftUI/Xcode host
+├── iosApp/                      SwiftUI screens, navigation, and MapKit
 ├── docs/                        Migration decisions, implementation notes, and screenshots
 └── gradle/                      Version catalog and shared build configuration
 ```
 
-Place shared UI and navigation in `shared/src/commonMain/.../presentation`, contracts and state models under `domain`, and Ktor and Room implementations under `data`. Platform permissions, location, maps, storage paths, and external actions belong in their platform source sets or host apps. Koin supplies those implementations.
+SwiftUI screens live in `iosApp/iosApp`. Kotlin stores live under `presentation`, domain models and contracts under `domain`, and Ktor and Room implementations under `data`. Koin supplies the stores and persistence bindings used by the iOS bridge.
 
 ## Technology
 
 | Area | Implementation |
 | --- | --- |
-| User interface | Compose Multiplatform, Jetpack Compose, Material 3 |
+| User interface | Jetpack Compose and Material 3 on Android, SwiftUI on iOS |
 | State and lifecycle | Shared stores, ViewModel adapters, StateFlow, lifecycle-aware collection |
-| Navigation | Navigation Compose and a shared iOS application shell |
+| Navigation | Navigation Compose on Android, SwiftUI on iOS |
 | Networking | Ktor Client, OkHttp/Darwin engines, kotlinx.serialization |
 | Local persistence | Room KMP, Preferences DataStore |
 | Recipe data | TheMealDB API |
@@ -244,78 +240,24 @@ For visual iteration, open `app/src/debug/java/com/example/recipe_app_compose/pr
 
 ## Screenshots
 
-Android and iOS use shared Compose components, themes, and feature state.
-Each platform supplies its own location, map, and navigation integrations.
-
-### Android
+Android uses Jetpack Compose. iOS uses SwiftUI. Both apps share the Kotlin data and feature state.
 
 <table>
   <tr>
-    <td align="center">
-      <img src="docs/screenshots/onboarding.png" width="260" alt="Recipe Compose onboarding running on Android" />
-      <br />
-      <sub><strong>First-run onboarding</strong></sub>
-    </td>
-    <td align="center">
-      <img src="docs/screenshots/explore.png" width="260" alt="Recipe Compose Explore screen running on Android" />
-      <br />
-      <sub><strong>Explore and discover</strong></sub>
-    </td>
-    <td align="center">
-      <img src="docs/screenshots/search-dishes.png" width="260" alt="Image-first recipe search running on Android" />
-      <br />
-      <sub><strong>Search dishes</strong></sub>
-    </td>
-  </tr>
-</table>
-
-### iOS
-
-These screens are rendered by the shared Compose Multiplatform UI. Core
-Location and MapKit remain native platform adapters behind the common feature
-contracts.
-
-<table>
-  <tr>
-    <td align="center">
-      <img src="docs/screenshots/ios-onboarding.png" width="260" alt="Recipe Compose onboarding running on iOS" />
-      <br />
-      <sub><strong>Shared first-run onboarding</strong></sub>
-    </td>
-    <td align="center">
-      <img src="docs/screenshots/ios-explore.png" width="260" alt="Recipe Compose Explore screen running on iOS" />
-      <br />
-      <sub><strong>Explore and discover</strong></sub>
-    </td>
-    <td align="center">
-      <img src="docs/screenshots/ios-search.png" width="260" alt="Adaptive image-first recipe search running on iOS" />
-      <br />
-      <sub><strong>Search dishes</strong></sub>
-    </td>
+    <th scope="col">Android</th>
+    <th scope="col">iOS</th>
   </tr>
   <tr>
-    <td align="center">
-      <img src="docs/screenshots/ios-nearby.png" width="260" alt="User-driven nearby location choice running on iOS" />
-      <br />
-      <sub><strong>Location-aware discovery</strong></sub>
-    </td>
-    <td align="center">
-      <img src="docs/screenshots/ios-map.png" width="260" alt="Native MapKit restaurant destination with directions action" />
-      <br />
-      <sub><strong>Native MapKit destination</strong></sub>
-    </td>
-    <td align="center">
-      <img src="docs/screenshots/ios-saved.png" width="260" alt="Locally persisted saved recipes running on iOS" />
-      <br />
-      <sub><strong>Local saved dishes</strong></sub>
-    </td>
+    <td align="center"><img src="docs/screenshots/explore.png" width="260" alt="Explore on Android" /></td>
+    <td align="center"><img src="docs/screenshots/ios-explore.png" width="260" alt="Explore on iOS" /></td>
   </tr>
   <tr>
-    <td align="center" colspan="3">
-      <img src="docs/screenshots/ios-saved-details.png" width="260" alt="Shared saved recipe details with a remove action running on iOS" />
-      <br />
-      <sub><strong>Shared recipe details and saved-dish management</strong></sub>
-    </td>
+    <td align="center"><img src="docs/screenshots/recipe-details.png" width="260" alt="Flan recipe details on Android" /></td>
+    <td align="center"><img src="docs/screenshots/ios-featured-dish.png" width="260" alt="Featured Dish on iOS with a refresh icon in the top bar and a heart beside the dish name" /></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/android-saved-help.png" width="260" alt="Saved help and the bulk remove action on Android" /></td>
+    <td align="center"><img src="docs/screenshots/ios-saved-help.png" width="260" alt="Saved help and the bulk remove action on iOS" /></td>
   </tr>
 </table>
 

@@ -17,7 +17,6 @@ sealed class CategoryScreen(val route: String) {
     data object IngredientDetailScreen : CategoryScreen("ingredient_detail_screen")
     data object FavoriteScreen : CategoryScreen("favorite_screen")
     data object FavoriteDetailScreen : CategoryScreen("favorite_detail_screen")
-    data object InfoScreen : CategoryScreen("info_screen")
     data object NearbyScreen : CategoryScreen("nearby_screen")
     data object MapScreen : CategoryScreen(
         "map_screen?latitude={latitude}&longitude={longitude}"

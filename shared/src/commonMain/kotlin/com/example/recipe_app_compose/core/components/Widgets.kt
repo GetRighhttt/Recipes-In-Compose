@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -127,7 +128,7 @@ fun AppMediaCard(
             painter = painter,
             contentDescription = imageDescription,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxWidth().aspectRatio(imageAspectRatio),
+            modifier = Modifier.fillMaxWidth().aspectRatio(imageAspectRatio).clip(AppCardShape),
         )
         Column(Modifier.fillMaxWidth().padding(AppSpacing.Medium), content = content)
     }
@@ -153,7 +154,7 @@ fun AppHorizontalMediaCard(
                 painter = painter,
                 contentDescription = imageDescription,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(imageSize),
+                modifier = Modifier.size(imageSize).clip(AppCardShape),
             )
             Column(Modifier.weight(1f).padding(AppSpacing.Medium), content = content)
         }

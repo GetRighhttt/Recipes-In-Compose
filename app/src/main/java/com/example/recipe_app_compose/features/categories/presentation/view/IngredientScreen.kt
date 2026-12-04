@@ -2,6 +2,7 @@ package com.example.recipe_app_compose.features.categories.presentation.view
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,21 +18,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,10 +39,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
@@ -55,6 +49,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
@@ -62,14 +57,14 @@ import coil3.compose.rememberAsyncImagePainter
 import com.example.recipe_app_compose.R
 import com.example.recipe_app_compose.core.components.ConfirmationDialog
 import com.example.recipe_app_compose.features.categories.domain.model.ingredient.Ingredient
-import com.example.recipe_app_compose.features.categories.domain.model.details.containsSavedMeal
 import com.example.recipe_app_compose.features.categories.domain.model.details.toMealDetails
 import com.example.recipe_app_compose.features.categories.domain.model.randommeal.RandomMeal
-import com.example.recipe_app_compose.features.categories.presentation.viewmodel.DatabaseViewModel
 import com.example.recipe_app_compose.features.categories.presentation.viewmodel.RecipeViewModel
 import com.example.recipe_app_compose.ui.theme.AppSizes
 import com.example.recipe_app_compose.ui.theme.AppCardShape
+import com.example.recipe_app_compose.ui.theme.AppControlShape
 import com.example.recipe_app_compose.ui.theme.AppSpacing
+import com.example.recipe_app_compose.ui.theme.CHROME_CONTAINER_ALPHA
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
@@ -83,6 +78,7 @@ import org.koin.compose.viewmodel.koinViewModel
 fun IngredientScreen(
     modifier: Modifier = Modifier,
     onIngredientSelected: (Ingredient) -> Unit,
+    bottomContentPadding: Dp = 0.dp,
 ) {
     val viewModel: RecipeViewModel = koinViewModel()
     val uiState by viewModel.ingUiState.collectAsStateWithLifecycle(
@@ -110,7 +106,7 @@ fun IngredientScreen(
     ) {
         when {
             uiState.loading -> CircularProgressIndicator(
-                modifier = Modifier.align(Alignment.Center)
+                modifier = Modifier.align(Alignment.Center).padding(bottom = bottomContentPadding),
             )
 
             uiState.error != null && showErrorDialog -> ConfirmationDialog(
@@ -132,6 +128,7 @@ fun IngredientScreen(
                 searchResults = searchResults,
                 onSearchTextChange = viewModel::onSearchTextChange,
                 onIngredientSelected = onIngredientSelected,
+                bottomContentPadding = bottomContentPadding,
             )
         }
     }
@@ -146,6 +143,7 @@ internal fun IngredientSearchContent(
     onSearchTextChange: (String) -> Unit,
     onIngredientSelected: (Ingredient) -> Unit,
     modifier: Modifier = Modifier,
+    bottomContentPadding: Dp = 0.dp,
 ) {
     val focusManager = LocalFocusManager.current
 
@@ -154,17 +152,17 @@ internal fun IngredientSearchContent(
             value = searchText,
             onValueChange = onSearchTextChange,
             onSearch = { focusManager.clearFocus() },
-            modifier = Modifier.padding(bottom = AppSpacing.Medium),
+            modifier = Modifier.padding(bottom = AppSpacing.Small),
         )
 
         when {
-            isSearching -> Box(modifier = Modifier.fillMaxSize()) {
+            isSearching -> Box(modifier = Modifier.fillMaxSize().padding(bottom = bottomContentPadding)) {
                 CircularProgressIndicator(
                     modifier = Modifier.align(Alignment.Center)
                 )
             }
 
-            searchResults.isEmpty() -> Box(modifier = Modifier.fillMaxSize()) {
+            searchResults.isEmpty() -> Box(modifier = Modifier.fillMaxSize().padding(bottom = bottomContentPadding)) {
                 Text(
                     text = stringResource(R.string.no_results_found),
                     textAlign = TextAlign.Center,
@@ -177,6 +175,7 @@ internal fun IngredientSearchContent(
             else -> DishSearchGrid(
                 meals = searchResults,
                 onIngredientSelected = onIngredientSelected,
+                bottomContentPadding = bottomContentPadding,
             )
         }
     }
@@ -209,8 +208,8 @@ private fun CompactSearchField(
             .fillMaxWidth()
             .height(AppSizes.MinimumTouchTarget)
             .background(
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = CHROME_CONTAINER_ALPHA),
+                shape = AppControlShape,
             )
             .padding(start = AppSpacing.Large),
         decorationBox = { innerTextField ->
@@ -258,6 +257,7 @@ private fun CompactSearchField(
 private fun DishSearchGrid(
     meals: List<Ingredient>,
     onIngredientSelected: (Ingredient) -> Unit,
+    bottomContentPadding: Dp,
 ) {
     val fontScale = LocalDensity.current.fontScale
     val minimumTileWidth = if (fontScale >= 1.3f) {
@@ -269,7 +269,10 @@ private fun DishSearchGrid(
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = minimumTileWidth),
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = AppSpacing.Small),
+        contentPadding = PaddingValues(
+            top = AppSpacing.Small,
+            bottom = AppSpacing.Small + bottomContentPadding,
+        ),
         horizontalArrangement = Arrangement.spacedBy(AppSpacing.Small),
         verticalArrangement = Arrangement.spacedBy(AppSpacing.Large),
     ) {
@@ -287,34 +290,27 @@ private fun DishSearchItem(
     meal: Ingredient,
     onClick: () -> Unit,
 ) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = AppCardShape,
-        color = MaterialTheme.colorScheme.background,
-    ) {
-        Column {
-            Image(
-                painter = rememberAsyncImagePainter(meal.strMealThumb.orEmpty()),
-                contentDescription = meal.strMeal,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .clip(AppCardShape),
-            )
-            Text(
-                text = meal.strMeal.orEmpty(),
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(
-                    start = AppSpacing.ExtraSmall,
-                    top = AppSpacing.Small,
-                    end = AppSpacing.ExtraSmall,
-                ),
-            )
-        }
+    Column(Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Image(
+            painter = rememberAsyncImagePainter(meal.strMealThumb.orEmpty()),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(1f)
+                .clip(AppCardShape),
+        )
+        Text(
+            text = meal.strMeal.orEmpty(),
+            style = MaterialTheme.typography.labelLarge,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(
+                start = AppSpacing.ExtraSmall,
+                top = AppSpacing.Small,
+                end = AppSpacing.ExtraSmall,
+            ),
+        )
     }
 }
 
@@ -322,84 +318,28 @@ private fun DishSearchItem(
 fun IngredientDetailScreen(
     ingredient: Ingredient,
     modifier: Modifier = Modifier,
+    topContentPadding: Dp = 0.dp,
 ) {
-    val databaseViewModel: DatabaseViewModel = koinViewModel()
-    val databaseUiState by databaseViewModel.uiState.collectAsStateWithLifecycle(
-        minActiveState = Lifecycle.State.RESUMED,
-    )
-    val isFavorite = databaseUiState.list.containsSavedMeal(ingredient.idMeal)
-    val context = LocalContext.current
-    val dishSavedMessage = stringResource(
-        R.string.dish_saved_message,
-        ingredient.strMeal ?: stringResource(R.string.unknown),
-    )
-    val dishAlreadySavedMessage = stringResource(
-        R.string.dish_already_saved_message,
-        ingredient.strMeal ?: stringResource(R.string.unknown),
-    )
-
     IngredientDetailContent(
         ingredient = ingredient,
-        isFavorite = isFavorite,
-        onFavorite = {
-            if (isFavorite) {
-                android.widget.Toast.makeText(
-                    context,
-                    dishAlreadySavedMessage,
-                    android.widget.Toast.LENGTH_SHORT,
-                ).show()
-            } else {
-                databaseViewModel.saveMeal(ingredient.toRandomMeal()) {
-                    android.widget.Toast.makeText(
-                        context,
-                        dishSavedMessage,
-                        android.widget.Toast.LENGTH_SHORT,
-                    ).show()
-                }
-            }
-        },
         modifier = modifier,
+        topContentPadding = topContentPadding,
+        headerAction = { RecipeSaveAction(ingredient.toRandomMeal()) },
     )
 }
 
 @Composable
 internal fun IngredientDetailContent(
     ingredient: Ingredient,
-    isFavorite: Boolean,
-    onFavorite: () -> Unit,
     modifier: Modifier = Modifier,
+    topContentPadding: Dp = 0.dp,
+    headerAction: @Composable () -> Unit,
 ) {
     MealDetailsPage(
         meal = ingredient.toMealDetails(),
         modifier = modifier.background(MaterialTheme.colorScheme.background),
-        headerAction = {
-            IconButton(
-                onClick = onFavorite,
-                colors = IconButtonDefaults.iconButtonColors(
-                    containerColor = if (isFavorite) {
-                        MaterialTheme.colorScheme.primaryContainer
-                    } else {
-                        Color.Transparent
-                    },
-                    contentColor = if (isFavorite) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.primary
-                    },
-                ),
-            ) {
-                Icon(
-                    imageVector = if (isFavorite) {
-                        Icons.Default.Favorite
-                    } else {
-                        Icons.Outlined.FavoriteBorder
-                    },
-                    contentDescription = stringResource(
-                        if (isFavorite) R.string.saved else R.string.save
-                    ),
-                )
-            }
-        },
+        topContentPadding = topContentPadding,
+        headerAction = headerAction,
     )
 }
 
