@@ -52,7 +52,7 @@ struct NearbyView: View {
     }
 
     private func loading(_ title: LocalizedStringKey) -> some View {
-        ProgressView(title).frame(maxWidth: .infinity, maxHeight: .infinity)
+        LoadingDots(label: title, showsLabel: true).frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func locationForm(

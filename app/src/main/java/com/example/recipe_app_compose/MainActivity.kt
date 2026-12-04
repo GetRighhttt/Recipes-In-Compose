@@ -43,7 +43,6 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -82,6 +81,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.recipe_app_compose.core.components.AppLoadingIndicator
 import com.example.recipe_app_compose.core.components.NetworkUnavailableScreen
 import com.example.recipe_app_compose.core.navigation.CategoryScreen
 import com.example.recipe_app_compose.core.navigation.NavigationItem
@@ -169,21 +169,24 @@ class MainActivity : ComponentActivity() {
                         currentRoute == CategoryScreen.FavoriteScreen.route -> ScreenInfoPage.Saved
                         else -> null
                     }
-                    val screenTitle = when (currentRoute) {
-                        CategoryScreen.DetailScreen.route -> R.string.category_details
+                    val originTitle = currentBackStackEntry?.arguments?.getString(CategoryScreen.OriginRecipes.ARGUMENT)
+                    val screenTitle = originTitle ?: stringResource(when (currentRoute) {
+                        CategoryScreen.OriginRecipes.route -> R.string.crumbs
                         CategoryScreen.RandomMealScreen.route -> R.string.featured_dish
                         CategoryScreen.IngredientScreen.route -> R.string.search
                         CategoryScreen.IngredientDetailScreen.route -> R.string.recipe_details
+                        CategoryScreen.OriginRecipe.route -> R.string.recipe_details
                         CategoryScreen.FavoriteDetailScreen.route -> R.string.recipe_details
                         CategoryScreen.FavoriteScreen.route -> R.string.saved
                         CategoryScreen.NearbyScreen.route -> R.string.nearby
                         CategoryScreen.MapScreen.route -> R.string.shop_location
                         else -> R.string.explore
-                    }
+                    })
                     val centerTopBar = isExplore || when (currentRoute) {
-                        CategoryScreen.DetailScreen.route,
+                        CategoryScreen.OriginRecipes.route,
                         CategoryScreen.RandomMealScreen.route,
                         CategoryScreen.IngredientDetailScreen.route,
+                        CategoryScreen.OriginRecipe.route,
                         CategoryScreen.FavoriteDetailScreen.route -> true
                         else -> false
                     }
@@ -267,7 +270,7 @@ class MainActivity : ComponentActivity() {
                                     scrollBehavior = scrollBehavior,
                                     title = {
                                         Text(
-                                            text = stringResource(screenTitle),
+                                            text = screenTitle,
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.SemiBold,
                                         )
@@ -283,7 +286,7 @@ class MainActivity : ComponentActivity() {
                                     scrollBehavior = scrollBehavior,
                                     title = {
                                         Text(
-                                            text = stringResource(screenTitle),
+                                            text = screenTitle,
                                             style = if (compactTopBar) {
                                                 MaterialTheme.typography.titleMedium
                                             } else {
@@ -443,7 +446,7 @@ private fun FeaturedDishRefreshAction(viewModel: RecipeViewModel) {
         modifier = Modifier.semantics { contentDescription = label },
     ) {
         if (state.loading && state.item.isNotEmpty()) {
-            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+            AppLoadingIndicator(dotSize = 4.dp)
         } else {
             Icon(
                 imageVector = Icons.Default.Refresh,

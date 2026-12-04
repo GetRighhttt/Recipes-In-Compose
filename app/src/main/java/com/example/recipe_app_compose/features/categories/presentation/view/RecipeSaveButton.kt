@@ -1,11 +1,6 @@
 package com.example.recipe_app_compose.features.categories.presentation.view
 
 import android.widget.Toast
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
@@ -35,6 +30,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.recipe_app_compose.R
+import com.example.recipe_app_compose.core.components.LoadingDotDimAlpha
+import com.example.recipe_app_compose.core.components.rememberActiveLoadingDot
 import com.example.recipe_app_compose.features.categories.domain.model.details.containsSavedMeal
 import com.example.recipe_app_compose.features.categories.domain.model.randommeal.RandomMeal
 import com.example.recipe_app_compose.features.categories.presentation.viewmodel.DatabaseViewModel
@@ -100,12 +97,7 @@ internal fun RecipeSaveButton(saved: Boolean, enabled: Boolean = true, onClick: 
 
 @Composable
 internal fun RecipeChangeLabel(label: String, color: Color = MaterialTheme.colorScheme.primary) {
-    val phase by rememberInfiniteTransition(label = "Pending dots").animateFloat(
-        initialValue = 0f,
-        targetValue = 3f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 390, easing = LinearEasing)),
-        label = "Active dot",
-    )
+    val activeDot by rememberActiveLoadingDot()
     Box(
         modifier = Modifier.heightIn(min = AppSizes.MinimumTouchTarget),
         contentAlignment = Alignment.Center,
@@ -114,7 +106,7 @@ internal fun RecipeChangeLabel(label: String, color: Color = MaterialTheme.color
             text = buildAnnotatedString {
                 append(label)
                 repeat(3) { dot ->
-                    val opacity = if (dot == phase.toInt()) 1f else 0.36f
+                    val opacity = if (activeDot == null || dot == activeDot) 1f else LoadingDotDimAlpha
                     withStyle(SpanStyle(color = color.copy(alpha = opacity))) {
                         append('.')
                     }

@@ -3,13 +3,14 @@ import RecipeComposeShared
 import SwiftUI
 import UIKit
 
-/// Shows the featured dish and recipe categories from the shared recipe store.
+/// Shows the featured dish and cuisine shortcuts from the shared recipe store.
 ///
 /// - Author: Stefan Bayne
 /// - Since: 2026-12-04
 struct ExploreView: View {
     @EnvironmentObject private var model: RecipeModel
     @ScaledMetric(relativeTo: .subheadline) private var shortcutWidth = 96.0
+    @State private var showCrumbs = false
     let onSearch: () -> Void
     let onNearby: () -> Void
     let onSaved: () -> Void
@@ -26,7 +27,7 @@ struct ExploreView: View {
                     shortcut("Saved", icon: "heart", action: onSaved)
                 }
 
-                Text("Featured for you").font(.title2.bold())
+                Text("Featured crumb").font(.title2.bold())
                 if let meal = model.featured.value {
                     let subtitle = [meal.cuisine, meal.category]
                         .filter { !$0.isEmpty }
@@ -62,41 +63,64 @@ struct ExploreView: View {
                     }
                     .buttonStyle(.plain)
                 } else if model.featured.loading {
-                    ProgressView("Loading featured dish")
+                    LoadingDots(label: "Loading featured dish", showsLabel: true)
                 } else if let error = model.featured.error {
                     RetryView(message: error, retry: model.services.refreshFeatured)
                 }
 
-                Text("Browse by cuisine").font(.title2.bold())
-                if model.categories.loading && model.categories.value.isEmpty {
-                    ProgressView("Loading categories")
-                } else if let error = model.categories.error {
-                    RetryView(message: error, retry: model.services.retryCategories)
-                } else {
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 142))], alignment: .leading) {
-                        ForEach(model.categories.value, id: \.id) { category in
-                            NavigationLink {
-                                CategoryDetailView(category: category)
-                            } label: {
-                                VStack(alignment: .leading, spacing: 8) {
-                                    RecipePhoto(rawURL: category.imageUrl, maxPixels: 520, fit: true)
-                                        .frame(height: 92)
-                                    Text(category.name).font(.headline)
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(12)
-                                .background(Color.recipeCard, in: RoundedRectangle(cornerRadius: 14))
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
+                originBrowser
             }
             .frame(maxWidth: 740, alignment: .leading)
             .padding(16)
             .frame(maxWidth: .infinity)
         }
         .background(Color.recipeBackground)
+    }
+
+    private var originBrowser: some View {
+        let origins = model.origins
+        let featured = model.services.featuredOrigins.filter(origins.value.contains)
+        let shortcuts = Array((featured + origins.value.filter { !featured.contains($0) }).prefix(3))
+
+        return VStack(alignment: .leading, spacing: 8) {
+            Text("Browse crumbs from…")
+                .font(.title2.bold())
+                .accessibilityAddTraits(.isHeader)
+
+            if origins.loading {
+                LoadingDots(label: "Loading crumbs", showsLabel: true)
+            } else if origins.value.isEmpty {
+                RetryView(message: "Couldn’t load crumbs.", retry: model.services.retryOrigins)
+            } else {
+                HStack(spacing: 0) {
+                    ForEach(shortcuts, id: \.self) { country in
+                        if country != shortcuts.first { Divider().padding(.vertical, 8) }
+                        NavigationLink {
+                            OriginRecipesView(origin: country)
+                        } label: {
+                            Text(country)
+                                .font(.subheadline.weight(.semibold))
+                                .multilineTextAlignment(.center)
+                                .frame(maxWidth: .infinity, minHeight: 52)
+                                .padding(.horizontal, 4)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .background(Color.recipeCard, in: RoundedRectangle(cornerRadius: 16))
+
+                if origins.value.count > shortcuts.count {
+                    Button("All crumbs") { showCrumbs = true }
+                        .font(.subheadline.weight(.semibold))
+                        .frame(minHeight: 44)
+                }
+            }
+        }
+        .sheet(isPresented: $showCrumbs) {
+            OriginPickerView(origins: origins.value)
+        }
     }
 
     private func shortcut(
@@ -120,28 +144,147 @@ struct ExploreView: View {
     }
 }
 
-private struct CategoryDetailView: View {
-    let category: IosRecipeCategory
+private struct OriginPickerView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+    let origins: [String]
+
+    var body: some View {
+        let search = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let matches = search.isEmpty ? origins : origins.filter { $0.localizedCaseInsensitiveContains(search) }
+
+        NavigationStack {
+            List {
+                if matches.isEmpty {
+                    Text("No countries match your search.").foregroundStyle(.secondary)
+                }
+                ForEach(matches, id: \.self) { country in
+                    NavigationLink(country) { OriginRecipesView(origin: country) }
+                }
+            }
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: "Search by country")
+            .navigationTitle("Crumbs")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+        }
+    }
+}
+
+private struct RecipeBrowseRow: View {
+    let name: String
+    let imageUrl: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            RecipePhoto(rawURL: imageUrl, maxPixels: 240)
+                .frame(width: 56, height: 56)
+                .clipShape(RoundedRectangle(cornerRadius: 10))
+            Text(name)
+                .font(.headline)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.forward")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(Color.recipeCard, in: RoundedRectangle(cornerRadius: 16))
+    }
+}
+
+private struct OriginRecipesView: View {
+    @EnvironmentObject private var model: RecipeModel
+    @State private var meals = RecipeModel.LoadState(value: [MealSummary]())
+    @State private var attempt = 0
+    let origin: String
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
-                Text(category.name).font(.title.bold())
-                RecipePhoto(rawURL: category.imageUrl, maxPixels: 900, fit: true)
-                    .frame(height: 200)
-                Divider()
-                Text(category.description)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            LazyVStack(alignment: .leading, spacing: 12) {
+                if meals.loading {
+                    LoadingDots(label: "Loading recipes", showsLabel: true).frame(maxWidth: .infinity).padding(24)
+                } else if let error = meals.error {
+                    RetryView(message: error) {
+                        meals.loading = true
+                        attempt += 1
+                    }
+                    .frame(maxWidth: .infinity)
+                } else if meals.value.isEmpty {
+                    EmptyMessage(icon: "book", title: "No crumbs here yet", detail: "Try another country.")
+                        .padding(.vertical, 24)
+                } else {
+                    ForEach(meals.value, id: \.id) { meal in
+                        NavigationLink {
+                            OriginRecipeView(mealId: meal.id)
+                        } label: {
+                            RecipeBrowseRow(name: meal.name, imageUrl: meal.imageUrl)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
             }
             .frame(maxWidth: 680)
             .padding(16)
             .frame(maxWidth: .infinity)
         }
         .background(Color.recipeBackground)
-        .navigationTitle("Category Details")
+        .navigationTitle(origin)
         .navigationBarTitleDisplayMode(.inline)
         .recipeNavigationBar()
         .toolbar(.hidden, for: .tabBar)
+        .task(id: attempt) {
+            guard meals.loading else { return }
+            let result = try? await model.services.originMeals(origin: origin)
+            guard !Task.isCancelled else { return }
+            meals = RecipeModel.LoadState(
+                value: result?.meals ?? [], loading: false,
+                error: result == nil ? "Couldn’t load recipes from this country." : result?.error
+            )
+        }
+    }
+}
+
+private struct OriginRecipeView: View {
+    @EnvironmentObject private var model: RecipeModel
+    @State private var result = RecipeModel.LoadState<MealDetails?>(value: nil)
+    @State private var attempt = 0
+    let mealId: String
+
+    var body: some View {
+        Group {
+            if let meal = result.value {
+                DishDetailsView(meal: meal)
+            } else {
+                Group {
+                    if result.loading {
+                        LoadingDots(label: "Loading recipe", showsLabel: true)
+                    } else {
+                        RetryView(message: result.error ?? "This recipe is unavailable.") {
+                            result.loading = true
+                            attempt += 1
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .navigationTitle("Details")
+                .navigationBarTitleDisplayMode(.inline)
+                .recipeNavigationBar()
+            }
+        }
+        .background(Color.recipeBackground)
+        .toolbar(.hidden, for: .tabBar)
+        .task(id: attempt) {
+            guard result.loading else { return }
+            let response = try? await model.services.mealDetails(id: mealId)
+            guard !Task.isCancelled else { return }
+            result = RecipeModel.LoadState(value: response?.meal, loading: false, error: response?.error)
+        }
     }
 }
 
@@ -152,11 +295,11 @@ struct DishSearchView: View {
     var body: some View {
         ScrollView {
             if model.search.loading {
-                ProgressView("Loading dishes").padding(32)
+                LoadingDots(label: "Loading dishes", showsLabel: true).padding(32)
             } else if let error = model.search.error {
                 RetryView(message: error, retry: model.services.retrySearch).padding(24)
             } else if model.search.value.isEmpty {
-                EmptyMessage(icon: "magnifyingglass", title: "No results found",
+                EmptyMessage(icon: "magnifyingglass", title: "No crumbs found",
                              detail: "Try another dish name.").padding(24)
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: tileWidth), spacing: 12)],
@@ -193,13 +336,13 @@ struct SavedDishesView: View {
     var body: some View {
         Group {
             if model.saved.loading {
-                ProgressView("Loading saved dishes").frame(maxWidth: .infinity, maxHeight: .infinity)
+                LoadingDots(label: "Loading saved dishes", showsLabel: true).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if model.saved.value.isEmpty {
                 if let error = model.saved.error {
                     RetryView(message: error, retry: model.services.retrySaved)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
-                    EmptyMessage(icon: "heart", title: "No saved dishes yet",
+                    EmptyMessage(icon: "heart", title: "No saved crumbs yet",
                                  detail: "Save a recipe and it will appear here.")
                         .padding(24)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -298,7 +441,7 @@ private struct DishDetailsView: View {
     private let cardShape = RoundedRectangle(cornerRadius: 18)
 
     private var screenTitle: LocalizedStringKey {
-        onRefresh == nil ? "Recipe Details" : "Featured Dish"
+        onRefresh == nil ? "Details" : "Featured"
     }
 
     private var actionFill: Color {
@@ -442,7 +585,7 @@ private struct DishDetailsView: View {
     private func refreshButton(action: @escaping () -> Void) -> some View {
         Button(action: action) {
             if refreshing {
-                ProgressView().controlSize(.small)
+                LoadingDots(label: "Loading another dish", dotSize: 4)
             } else {
                 Image(systemName: "arrow.clockwise")
                     .font(.subheadline.weight(.semibold))
@@ -459,7 +602,7 @@ private struct DishDetailsView: View {
 
     private func mealFact(_ label: LocalizedStringKey, value: String, icon: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Image(systemName: icon).foregroundStyle(.secondary).accessibilityHidden(true)
+            Image(systemName: icon).foregroundStyle(.primary).accessibilityHidden(true)
             Text(label).foregroundStyle(.secondary)
             Text(value.isEmpty ? "Unknown" : value).fontWeight(.semibold)
         }
@@ -549,23 +692,58 @@ private struct DishDetailsView: View {
 
 private struct RecipeChangeLabel: View {
     let label: LocalizedStringKey
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 0.13, paused: reduceMotion)) { context in
-            let activeDot = Int(context.date.timeIntervalSinceReferenceDate / 0.13) % 3
-            HStack(spacing: 0) {
-                Text(label)
-                ForEach(0..<3) { dot in
-                    Text(".").opacity(reduceMotion || dot == activeDot ? 1 : 0.36)
+        LoadingDots(label: label, inline: true)
+            .frame(minHeight: 44)
+    }
+}
+
+struct LoadingDots: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let label: LocalizedStringKey
+    var showsLabel = false
+    var inline = false
+    var dotSize: CGFloat = 6
+
+    private let stepDuration = 0.13
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: stepDuration, paused: reduceMotion)) { context in
+            let activeDot = Int(context.date.timeIntervalSinceReferenceDate / stepDuration) % 3
+            if inline {
+                HStack(spacing: 0) {
+                    Text(label)
+                    ForEach(0..<3) { dot in
+                        Text(".").opacity(dotOpacity(dot, activeDot: activeDot))
+                    }
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.recipeAccent)
+            } else {
+                VStack(spacing: 8) {
+                    HStack(spacing: dotSize) {
+                        ForEach(0..<3) { dot in
+                            Circle()
+                                .fill(Color.recipeAccent)
+                                .frame(width: dotSize, height: dotSize)
+                                .opacity(dotOpacity(dot, activeDot: activeDot))
+                        }
+                    }
+                    if showsLabel {
+                        Text(label)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
         }
-        .font(.subheadline.weight(.semibold))
-        .foregroundStyle(Color.recipeAccent)
-        .frame(minHeight: 44)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(label))
+    }
+
+    private func dotOpacity(_ dot: Int, activeDot: Int) -> Double {
+        reduceMotion || dot == activeDot ? 1 : 0.36
     }
 }
 

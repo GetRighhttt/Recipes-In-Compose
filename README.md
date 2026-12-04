@@ -1,6 +1,6 @@
 # Crumbtrail
 
-Crumbtrail is a food discovery app for deciding what to eat. Browse for a dish, save the recipe for later, or look for a nearby restaurant when you feel like going out.
+Crumbtrail is a food discovery app for deciding what to eat. Browse for a dish, save the recipe for later, or look for a nearby restaurant when you feel like going out. In V2, **Browse crumbs from…** lets you discover recipes by country.
 
 The project began as Recipe Compose, a way to learn Jetpack Compose. Today, Android uses Jetpack Compose and iOS uses SwiftUI. Shared Kotlin code handles onboarding, TheMealDB and Yelp requests, search, and saved dishes. Platform code handles permissions, location, maps, and directions.
 
@@ -13,19 +13,20 @@ Open a walkthrough to see dish discovery and expandable recipe details.
 - [See the Android info-button animation](docs/demo/recipe-compose-android-info.mp4)
 - [See one-tap saving and its animated feedback](docs/demo/crumbtrail-android-saving.mp4)
 - [See the first-run carousel on iOS](docs/screenshots/ios-onboarding.png)
+- See the Crumbs country picker on [Android](docs/demo/crumbtrail-android-cuisine-demo.mp4) and [iOS](docs/demo/crumbtrail-ios-cuisine-demo.mov).
 
 ## Features
 
 - An animated first-run carousel introduces recipe discovery, saved dishes, and restaurant search.
 - Use the navigation bar to switch between recipes, search, nearby restaurants, and saved dishes.
-- Browse recipe categories or search for dishes by name.
+- Browse recipes by cuisine or search for dishes by name. Explore offers quick country shortcuts and a searchable country list under **All crumbs**.
 - Expand ingredients and cooking instructions, open the original recipe or video, and save recipes locally with one tap.
 - Remove one recipe from its details or by swiping a row. Clearing the collection from Saved help requires confirmation.
 - Find Yelp restaurants using the device's current location or a city or ZIP code. The app remembers a successful device-location choice for later visits.
 - Search the loaded area by restaurant name or cuisine.
 - View a selected restaurant on an interactive Google Map on Android or native MapKit map on iOS.
 - Move the destination marker and open driving directions to that location.
-- Show loading, error, and connectivity states.
+- Animated dots indicate loading and save or remove activity. The app also shows error and connectivity states.
 
 ## Implementation
 
@@ -248,8 +249,12 @@ Android uses Jetpack Compose. iOS uses SwiftUI. Both apps share the Kotlin data 
     <th scope="col">iOS</th>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/explore.png" width="260" alt="Explore on Android" /></td>
-    <td align="center"><img src="docs/screenshots/ios-explore.png" width="260" alt="Explore on iOS" /></td>
+    <td align="center"><img src="docs/screenshots/explore.png" width="260" alt="Explore with Italy, Mexico, and Japan cuisine shortcuts on Android" /></td>
+    <td align="center"><img src="docs/screenshots/ios-explore.png" width="260" alt="Explore with Italy, Mexico, and Japan cuisine shortcuts on iOS" /></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/android-crumbs.png" width="260" alt="Crumbs picker with the Search by country field on Android" /></td>
+    <td align="center"><img src="docs/screenshots/ios-crumbs.png" width="260" alt="Crumbs picker with the Search by country field on iOS" /></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/recipe-details.png" width="260" alt="Flan recipe details on Android" /></td>

@@ -2,10 +2,10 @@
 <resources>
     <!-- Shared because both platform hosts render the same onboarding copy. -->
     <string name="onboarding_discover_label">Discover</string>
-    <string name="onboarding_discover_title">Find something worth cooking</string>
-    <string name="onboarding_discover_description">Browse cuisines, search by dish name, and open complete recipes whenever inspiration strikes.</string>
+    <string name="onboarding_discover_title">Follow the crumbs</string>
+    <string name="onboarding_discover_description">Explore cuisines, search by dish name, and open complete recipes whenever inspiration strikes.</string>
     <string name="onboarding_save_label">Save</string>
-    <string name="onboarding_save_title">Keep the dishes you love</string>
+    <string name="onboarding_save_title">Keep your favorite crumbs</string>
     <string name="onboarding_save_description">Build a personal collection of favorites so your best discoveries are always easy to find.</string>
     <string name="onboarding_nearby_label">Explore nearby</string>
     <string name="onboarding_nearby_title">Turn appetite into a destination</string>
@@ -26,8 +26,13 @@
     <string name="search_dishes">Search dishes</string>
     <string name="nearby_shops">Nearby shops</string>
     <string name="saved_dishes">Saved dishes</string>
-    <string name="featured_for_you">Featured for you</string>
-    <string name="browse_by_cuisine">Browse by cuisine</string>
+    <string name="featured_for_you">Featured crumb</string>
+    <string name="browse_crumbs_from">Browse crumbs from…</string>
+    <string name="all_crumbs">All crumbs</string>
+    <string name="crumbs">Crumbs</string>
+    <string name="search_crumbs_by_country">Search by country</string>
+    <string name="no_crumbs_found">No countries match your search.</string>
+    <string name="crumbs_unavailable">Couldn’t load crumbs.</string>
     <string name="unknown">Unknown</string>
     <string name="image">Image</string>
     <string name="recipe_error_occurred">Something went wrong: %1$s</string>
@@ -36,9 +41,11 @@
     <string name="search_dishes_by_name">Search dishes by name</string>
     <string name="clear_search">Clear search</string>
     <string name="no_results_found">No results found</string>
-    <string name="recipe_details">Recipe Details</string>
-    <string name="featured_dish">Featured Dish</string>
-    <string name="category_details">Category Details</string>
+    <string name="no_crumb_search_results">No crumbs found</string>
+    <string name="recipe_details">Details</string>
+    <string name="featured_dish">Featured</string>
+    <string name="no_origin_recipes">No crumbs here yet. Try another country.</string>
+    <string name="origin_recipes_unavailable">Couldn’t load recipes from this country.</string>
     <string name="category">Category</string>
     <string name="cuisine">Cuisine</string>
     <string name="resources">Resources</string>
@@ -71,7 +78,7 @@
     <string name="menu">Menu</string>
     <string name="home">Home</string>
     <string name="info">Info</string>
-    <string name="app_version_label">Crumbtrail · Version 1.0</string>
+    <string name="app_version_label">Version</string>
     <string name="app_name">Crumbtrail</string>
     <string name="apis_used">APIs used</string>
     <string name="the_mealdb">TheMealDB</string>
@@ -89,7 +96,7 @@
     <string name="cancel">Cancel</string>
     <string name="remove_from_saved">Remove from saved</string>
     <string name="dish_already_saved_message">%1$s is already saved</string>
-    <string name="no_saved_dishes">No saved dishes yet</string>
+    <string name="no_saved_dishes">No saved crumbs yet</string>
     <string name="no_saved_dishes_message">Save a recipe and it will appear here.</string>
     <string name="remove_all_saved_dishes">Remove all saved dishes</string>
     <string name="remove_all_saved_dishes_message">This will clear your saved recipe collection.</string>
