@@ -44,7 +44,7 @@ actual fun rememberLocationAccess(): LocationAccess {
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private class IosLocationAccess : LocationAccess {
+internal class IosLocationAccess : LocationAccess {
     private val locationManager = CLLocationManager()
     private val delegate = IosLocationDelegate(this)
     private val mutableAuthorization = MutableStateFlow(currentAuthorization())

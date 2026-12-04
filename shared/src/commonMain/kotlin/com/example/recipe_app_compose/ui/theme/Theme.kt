@@ -2,9 +2,22 @@ package com.example.recipe_app_compose.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+
+/**
+ * Applies the app’s color, type, and shape defaults to Compose screens.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-22
+ */
+private val appShapes = Shapes(
+    small = AppControlShape,
+    medium = AppControlShape,
+    large = AppCardShape,
+)
 
 private val lightScheme = lightColorScheme(
     primary = primaryLight,
@@ -80,7 +93,6 @@ private val darkScheme = darkColorScheme(
     surfaceContainerHighest = surfaceContainerHighestDark,
 )
 
-/** Applies the same semantic color and type system to every Compose platform host. */
 @Composable
 fun AppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -89,6 +101,7 @@ fun AppTheme(
     MaterialTheme(
         colorScheme = if (darkTheme) darkScheme else lightScheme,
         typography = AppTypography,
+        shapes = appShapes,
         content = content,
     )
 }

@@ -13,11 +13,12 @@ import com.example.recipe_app_compose.core.components.NetworkUnavailableScreen
 import com.example.recipe_app_compose.features.categories.domain.states.UiState
 import com.example.recipe_app_compose.features.categories.domain.states.RandomMealUiState
 import com.example.recipe_app_compose.features.categories.presentation.view.DetailScreen
-import com.example.recipe_app_compose.features.categories.presentation.view.InfoScreen
+import com.example.recipe_app_compose.features.categories.presentation.view.AboutSheetContent
 import com.example.recipe_app_compose.features.categories.presentation.view.IngredientDetailContent
 import com.example.recipe_app_compose.features.categories.presentation.view.IngredientSearchContent
 import com.example.recipe_app_compose.features.categories.presentation.view.MealDBScreen
 import com.example.recipe_app_compose.features.categories.presentation.view.RandomCategoryScreen
+import com.example.recipe_app_compose.features.categories.presentation.view.RecipeSaveButton
 import com.example.recipe_app_compose.features.categories.presentation.view.RecipeScreen
 import com.example.recipe_app_compose.features.categories.presentation.view.SavedMealDetailContent
 import com.example.recipe_app_compose.features.onboarding.presentation.OnboardingScreen
@@ -105,8 +106,7 @@ private fun DishSearchPreview() = PreviewSurface {
 private fun RecipeDetailsPreview() = PreviewSurface {
     IngredientDetailContent(
         ingredient = previewIngredients.first(),
-        isFavorite = false,
-        onFavorite = {},
+        headerAction = { RecipeSaveButton(saved = false, onClick = {}) },
     )
 }
 
@@ -115,9 +115,7 @@ private fun RecipeDetailsPreview() = PreviewSurface {
 private fun FeaturedDishPreview() = PreviewSurface {
     RandomCategoryScreen(
         categories = listOf(previewMeals.first()),
-        isFavorite = false,
-        onFavorite = {},
-        onRefresh = {},
+        headerAction = { RecipeSaveButton(saved = false, onClick = {}) },
     )
 }
 
@@ -126,7 +124,6 @@ private fun FeaturedDishPreview() = PreviewSurface {
 private fun FavoritesPreview() = PreviewSurface {
     MealDBScreen(
         meals = previewMeals,
-        onDeleteAll = {},
         onDeleteMeal = {},
         onMealSelected = {},
     )
@@ -143,8 +140,8 @@ private fun SavedRecipeDetailsPreview() = PreviewSurface {
 
 @AppScreenPreview
 @Composable
-private fun InfoPreview() = PreviewSurface {
-    InfoScreen(modifier = Modifier)
+private fun AboutPreview() = PreviewSurface {
+    AboutSheetContent(onDone = {})
 }
 
 @AppScreenPreview

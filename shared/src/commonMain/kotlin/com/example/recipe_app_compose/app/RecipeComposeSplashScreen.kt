@@ -28,13 +28,20 @@ import com.example.recipe_app_compose.core.animation.animateWithFrameTime
 import com.example.recipe_app_compose.core.components.AppLoadingIndicator
 import com.example.recipe_app_compose.shared.generated.resources.Res
 import com.example.recipe_app_compose.shared.generated.resources.app_name
-import com.example.recipe_app_compose.shared.generated.resources.onboarding_discover
+import com.example.recipe_app_compose.shared.generated.resources.nav_restaurant
 import com.example.recipe_app_compose.ui.theme.AppSpacing
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Branded startup transition shared by the Android and iOS hosts. */
+/** Timing used by both platforms' branded splash screens. */
+object SplashTiming {
+    val entranceMillis = 650L
+    val holdMillis = 1_250L
+    val fadeMillis = 650L
+}
+
+/** Branded startup transition for the Compose host. */
 @Composable
 fun RecipeComposeSplashScreen(
     destinationReady: Boolean = true,
@@ -46,14 +53,14 @@ fun RecipeComposeSplashScreen(
     val currentOnFinished by rememberUpdatedState(onFinished)
 
     LaunchedEffect(Unit) {
-        animateWithFrameTime(durationMillis = 650) { entranceProgress = it }
-        delay(1_250)
+        animateWithFrameTime(durationMillis = SplashTiming.entranceMillis) { entranceProgress = it }
+        delay(SplashTiming.holdMillis)
         minimumDurationElapsed = true
     }
 
     LaunchedEffect(minimumDurationElapsed, destinationReady) {
         if (minimumDurationElapsed && destinationReady) {
-            animateWithFrameTime(durationMillis = 650) { splashAlpha = 1f - it }
+            animateWithFrameTime(durationMillis = SplashTiming.fadeMillis) { splashAlpha = 1f - it }
             currentOnFinished()
         }
     }
@@ -94,13 +101,13 @@ fun RecipeComposeSplashScreen(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            painter = painterResource(Res.drawable.onboarding_discover),
+                            painter = painterResource(Res.drawable.nav_restaurant),
                             contentDescription = null,
                             modifier = Modifier.size(AppSpacing.ExtraLarge * 2),
                         )
                     }
                 }
-                Spacer(Modifier.height(AppSpacing.Large))
+                Spacer(Modifier.height(AppSpacing.Small))
                 Text(
                     text = stringResource(Res.string.app_name),
                     style = MaterialTheme.typography.headlineMedium,

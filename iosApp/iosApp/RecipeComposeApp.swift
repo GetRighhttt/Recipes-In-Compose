@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Opens Recipe Compose in a SwiftUI window with the shared app as its root.
+/// Opens Crumbtrail in a SwiftUI window.
 ///
 /// - Author: Stefan Bayne
 /// - Since: 2026-08-22

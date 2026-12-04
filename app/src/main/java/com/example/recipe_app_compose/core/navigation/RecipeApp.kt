@@ -3,8 +3,11 @@ package com.example.recipe_app_compose.core.navigation
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
@@ -15,7 +18,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.example.recipe_app_compose.features.categories.presentation.view.DetailScreen
 import com.example.recipe_app_compose.features.categories.presentation.view.FavoritesScreen
-import com.example.recipe_app_compose.features.categories.presentation.view.InfoScreen
 import com.example.recipe_app_compose.features.categories.presentation.view.IngredientDetailScreen
 import com.example.recipe_app_compose.features.categories.presentation.view.IngredientScreen
 import com.example.recipe_app_compose.features.categories.presentation.view.RandomMealPage
@@ -26,7 +28,6 @@ import com.example.recipe_app_compose.features.location.domain.model.location.Lo
 import com.example.recipe_app_compose.features.location.presentation.SharedNearbyScreen
 import com.example.recipe_app_compose.features.location.presentation.map.MapDestination
 import com.example.recipe_app_compose.features.location.presentation.map.SharedLocationSelectionScreen
-import org.koin.compose.viewmodel.koinViewModel
 import org.koin.compose.koinInject
 
 /*
@@ -39,8 +40,12 @@ File for Navigation.
  * @since 2024-09-23
  */
 @Composable
-fun RecipeApp(navController: NavHostController, modifier: Modifier) {
-    val recipeViewModel: RecipeViewModel = koinViewModel()
+fun RecipeApp(
+    navController: NavHostController,
+    recipeViewModel: RecipeViewModel,
+    modifier: Modifier,
+    toolbarPadding: PaddingValues,
+) {
     val selection: RecipeNavigationSelection = koinInject()
     val navState by recipeViewModel.uiState.collectAsStateWithLifecycle(
         minActiveState = Lifecycle.State.RESUMED,
@@ -48,6 +53,8 @@ fun RecipeApp(navController: NavHostController, modifier: Modifier) {
     val featuredMealState by recipeViewModel.randUiState.collectAsStateWithLifecycle(
         minActiveState = Lifecycle.State.RESUMED,
     )
+    val topContentPadding by rememberUpdatedState(toolbarPadding.calculateTopPadding())
+    val bottomContentPadding by rememberUpdatedState(toolbarPadding.calculateBottomPadding())
 
     NavHost(
         navController = navController,
@@ -91,18 +98,24 @@ fun RecipeApp(navController: NavHostController, modifier: Modifier) {
                     }
                 },
                 onRetry = recipeViewModel::fetchCategories,
+                topContentPadding = topContentPadding,
+                bottomContentPadding = bottomContentPadding,
             )
         }
         composable(
             route = CategoryScreen.DetailScreen.route
         ) {
-            selection.category?.let { category -> DetailScreen(category = category) }
+            selection.category?.let { category ->
+                DetailScreen(category = category, topContentPadding = topContentPadding)
+            }
         }
         composable(
             route = CategoryScreen.IngredientScreen.route
         ) {
+            // Keep the search field above its independently scrolling results.
             IngredientScreen(
-                modifier = Modifier,
+                modifier = Modifier.padding(top = topContentPadding),
+                bottomContentPadding = bottomContentPadding,
                 onIngredientSelected = { ingredient ->
                     selection.ingredient = ingredient
                     navController.navigate(CategoryScreen.IngredientDetailScreen.route) {
@@ -119,7 +132,7 @@ fun RecipeApp(navController: NavHostController, modifier: Modifier) {
             if (ingredient != null) {
                 IngredientDetailScreen(
                     ingredient = ingredient,
-                    modifier = Modifier,
+                    topContentPadding = topContentPadding,
                 )
             }
         }
@@ -128,7 +141,7 @@ fun RecipeApp(navController: NavHostController, modifier: Modifier) {
         ) {
             RandomMealPage(
                 viewModel = recipeViewModel,
-                modifier = Modifier,
+                topContentPadding = topContentPadding,
             )
         }
         composable(
@@ -141,7 +154,8 @@ fun RecipeApp(navController: NavHostController, modifier: Modifier) {
                         launchSingleTop = true
                     }
                 },
-                modifier = Modifier,
+                topContentPadding = topContentPadding,
+                bottomContentPadding = bottomContentPadding,
             )
         }
         composable(
@@ -153,20 +167,17 @@ fun RecipeApp(navController: NavHostController, modifier: Modifier) {
                 SavedMealDetailScreen(
                     meal = meal,
                     onDeleted = navController::popBackStack,
-                    modifier = Modifier,
+                    topContentPadding = topContentPadding,
                 )
             }
         }
         composable(
-            route = CategoryScreen.InfoScreen.route
-        ) {
-            InfoScreen(modifier = Modifier)
-        }
-        composable(
             route = CategoryScreen.NearbyScreen.route
         ) {
+            // Keep location controls clear of the toolbar while results scroll below them.
             SharedNearbyScreen(
-                modifier = Modifier,
+                modifier = Modifier.padding(top = topContentPadding),
+                bottomContentPadding = bottomContentPadding,
                 onShopSelected = { shop ->
                     navController.navigate(
                         CategoryScreen.MapScreen.createRoute(
@@ -205,6 +216,7 @@ fun RecipeApp(navController: NavHostController, modifier: Modifier) {
                         subtitle = "",
                     ),
                     onBack = navController::popBackStack,
+                    modifier = Modifier.padding(top = topContentPadding),
                     showTopAppBar = false,
                 )
             }

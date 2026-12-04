@@ -1,7 +1,10 @@
 package com.example.recipe_app_compose.features.onboarding.presentation
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,12 +33,16 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -62,6 +69,7 @@ import com.example.recipe_app_compose.ui.theme.AppControlShape
 import com.example.recipe_app_compose.ui.theme.AppSizes
 import com.example.recipe_app_compose.ui.theme.AppSpacing
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.coroutineScope
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -156,6 +164,7 @@ fun OnboardingScreen(
                     page = pages[pageIndex],
                     pageNumber = pageIndex + 1,
                     pageCount = pages.size,
+                    active = pagerState.settledPage == pageIndex,
                 )
             }
 
@@ -208,8 +217,24 @@ private fun OnboardingPageContent(
     page: OnboardingPage,
     pageNumber: Int,
     pageCount: Int,
+    active: Boolean,
 ) {
     val listState = rememberLazyListState()
+    val artwork = remember { Animatable(0f) }
+    val copy = remember { Animatable(0f) }
+    LaunchedEffect(active) {
+        val motionEnabled = coroutineContext[MotionDurationScale]?.scaleFactor != 0f
+        if (active && motionEnabled) {
+            coroutineScope {
+                launch { artwork.animateTo(1f, tween(320, easing = FastOutSlowInEasing)) }
+                launch { copy.animateTo(1f, tween(260, delayMillis = 90)) }
+            }
+        } else {
+            val restingValue = if (motionEnabled) 0f else 1f
+            artwork.snapTo(restingValue)
+            copy.snapTo(restingValue)
+        }
+    }
     val pageDescription = stringResource(
         Res.string.onboarding_page_description,
         pageNumber,
@@ -231,14 +256,25 @@ private fun OnboardingPageContent(
                 colorRole = page.colorRole,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(1.12f),
+                    .aspectRatio(1.12f)
+                    .graphicsLayer {
+                        val progress = artwork.value
+                        alpha = 0.82f + progress * 0.18f
+                        scaleX = 0.96f + progress * 0.04f
+                        scaleY = scaleX
+                    },
             )
         }
         item {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = AppSpacing.ExtraLarge),
+                    .padding(top = AppSpacing.ExtraLarge)
+                    .graphicsLayer {
+                        val progress = copy.value
+                        alpha = 0.80f + progress * 0.20f
+                        translationY = (1f - progress) * 8.dp.toPx()
+                    },
             ) {
                 Text(
                     text = stringResource(page.eyebrow).uppercase(),

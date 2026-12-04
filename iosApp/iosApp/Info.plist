@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Recipe Compose</string>
+	<string>Crumbtrail</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -27,15 +27,11 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Recipe Compose uses your location only when you choose to find nearby restaurants.</string>
+	<string>Crumbtrail uses your location only when you choose to find nearby restaurants.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchScreen</key>
 	<dict/>
-	<key>YELP_API_KEY</key>
-	<string>$(YELP_API_KEY)</string>
-	<key>YELP_BASE_URL</key>
-	<string>$(YELP_BASE_URL)</string>
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
@@ -49,5 +45,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>YELP_API_KEY</key>
+	<string>$(YELP_API_KEY)</string>
+	<key>YELP_BASE_URL</key>
+	<string>$(YELP_BASE_URL)</string>
 </dict>
 </plist>

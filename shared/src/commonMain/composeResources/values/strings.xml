@@ -63,6 +63,7 @@
     <string name="searching_near_location">Near %1$s</string>
     <string name="unable_to_load_shops">Unable to load shops</string>
     <string name="search_nearby_shops">Search nearby shops</string>
+    <string name="try_another_nearby_search">Try another search or change the area.</string>
     <string name="shop_location">Location</string>
     <string name="business_location_unavailable">This business does not have a valid map location.</string>
     <string name="open_driving_directions">Directions</string>
@@ -70,8 +71,8 @@
     <string name="menu">Menu</string>
     <string name="home">Home</string>
     <string name="info">Info</string>
-    <string name="app_version_label">Recipe Compose · Version 1.0</string>
-    <string name="app_name">Recipe Compose</string>
+    <string name="app_version_label">Crumbtrail · Version 1.0</string>
+    <string name="app_name">Crumbtrail</string>
     <string name="apis_used">APIs used</string>
     <string name="the_mealdb">TheMealDB</string>
     <string name="yelp_fusion_api">Yelp Fusion API</string>
