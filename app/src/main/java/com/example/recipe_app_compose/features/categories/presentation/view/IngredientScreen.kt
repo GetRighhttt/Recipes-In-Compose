@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
 import coil3.compose.rememberAsyncImagePainter
+import com.example.recipe_app_compose.core.components.AppLoadingIndicator
 import com.example.recipe_app_compose.R
 import com.example.recipe_app_compose.core.components.CompactSearchField
 import com.example.recipe_app_compose.core.components.ConfirmationDialog
@@ -89,7 +89,7 @@ fun IngredientScreen(
             .padding(horizontal = 16.dp)
     ) {
         when {
-            uiState.loading -> CircularProgressIndicator(
+            uiState.loading -> AppLoadingIndicator(
                 modifier = Modifier.align(Alignment.Center).padding(bottom = bottomContentPadding),
             )
 
@@ -142,7 +142,7 @@ internal fun IngredientSearchContent(
 
         when {
             isSearching -> Box(modifier = Modifier.fillMaxSize().padding(bottom = bottomContentPadding)) {
-                CircularProgressIndicator(
+                AppLoadingIndicator(
                     modifier = Modifier.align(Alignment.Center)
                 )
             }

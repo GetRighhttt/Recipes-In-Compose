@@ -1,6 +1,5 @@
 package com.example.recipe_app_compose.core.components
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -16,25 +15,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.progressBarRangeInfo
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -48,46 +35,7 @@ import com.example.recipe_app_compose.shared.generated.resources.confirm
 import com.example.recipe_app_compose.shared.generated.resources.dismiss
 import com.example.recipe_app_compose.ui.theme.AppCardShape
 import com.example.recipe_app_compose.ui.theme.AppSpacing
-import kotlinx.coroutines.isActive
 import org.jetbrains.compose.resources.stringResource
-
-/**
- * App-owned indeterminate indicator driven directly by rendered frame time.
- * This avoids platform differences in Material and duration-scaled animations.
- */
-@Composable
-fun AppLoadingIndicator(
-    modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.primary,
-    strokeWidth: Dp = 4.dp,
-) {
-    var rotation by remember { mutableFloatStateOf(0f) }
-
-    LaunchedEffect(Unit) {
-        var previousFrame = withFrameNanos { it }
-        while (isActive) {
-            val frame = withFrameNanos { it }
-            val elapsedMillis = (frame - previousFrame) / 1_000_000f
-            rotation = (rotation + elapsedMillis * DEGREES_PER_MILLISECOND) % 360f
-            previousFrame = frame
-        }
-    }
-
-    Canvas(
-        modifier = modifier
-            .size(40.dp)
-            .semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate }
-            .rotate(rotation),
-    ) {
-        drawArc(
-            color = color,
-            startAngle = -90f,
-            sweepAngle = 270f,
-            useCenter = false,
-            style = Stroke(width = strokeWidth.toPx(), cap = StrokeCap.Round),
-        )
-    }
-}
 
 @Composable
 fun ConfirmationDialog(
@@ -106,8 +54,6 @@ fun ConfirmationDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text(dismissLabel) } },
     )
 }
-
-private const val DEGREES_PER_MILLISECOND = 360f / 850f
 
 @Composable
 fun AppMediaCard(

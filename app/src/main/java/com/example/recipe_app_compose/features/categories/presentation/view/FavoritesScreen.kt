@@ -23,7 +23,6 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.sharp.Delete
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -55,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
 import coil3.compose.rememberAsyncImagePainter
+import com.example.recipe_app_compose.core.components.AppLoadingIndicator
 import com.example.recipe_app_compose.R
 import com.example.recipe_app_compose.core.components.ConfirmationDialog
 import com.example.recipe_app_compose.features.categories.domain.model.randommeal.RandomMeal
@@ -98,7 +98,7 @@ fun FavoritesScreen(
                     .padding(top = topContentPadding, bottom = bottomContentPadding),
                 contentAlignment = Alignment.Center,
             ) {
-                CircularProgressIndicator()
+                AppLoadingIndicator()
             }
             uiState.error != null && showErrorDialog -> ConfirmationDialog(
                 title = stringResource(R.string.error),

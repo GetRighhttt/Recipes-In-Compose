@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import com.example.recipe_app_compose.core.animation.animateWithFrameTime
+import androidx.compose.ui.unit.dp
 import com.example.recipe_app_compose.core.components.AppLoadingIndicator
 import com.example.recipe_app_compose.shared.generated.resources.Res
 import com.example.recipe_app_compose.shared.generated.resources.app_name
@@ -114,8 +115,8 @@ fun RecipeComposeSplashScreen(
                 )
                 Spacer(Modifier.height(AppSpacing.Large))
                 AppLoadingIndicator(
-                    modifier = Modifier.size(AppSpacing.ExtraLarge),
-                    strokeWidth = AppSpacing.ExtraSmall,
+                    modifier = Modifier.height(24.dp),
+                    dotSize = 5.dp,
                 )
             }
         }

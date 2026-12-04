@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.rememberAsyncImagePainter
 import com.example.recipe_app_compose.core.components.AppMediaCard
+import com.example.recipe_app_compose.core.components.AppLoadingIndicator
 import com.example.recipe_app_compose.core.util.Resource
 import com.example.recipe_app_compose.features.categories.domain.model.randommeal.RandomMeal
 import com.example.recipe_app_compose.features.categories.domain.states.RandomMealUiState
@@ -117,11 +118,13 @@ fun RecipeScreen(
                     }
                 }
             }
-            featuredMealState.item.firstOrNull()?.let { meal ->
+            val featuredMeal = featuredMealState.item.firstOrNull()
+            if (featuredMeal != null || featuredMealState.loading) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.Medium)) {
                         SectionTitle(stringResource(Res.string.featured_for_you))
-                        FeaturedMealCard(meal, onFeaturedDish)
+                        if (featuredMeal == null) AppLoadingIndicator()
+                        else FeaturedMealCard(featuredMeal, onFeaturedDish)
                     }
                 }
             }

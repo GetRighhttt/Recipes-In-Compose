@@ -63,7 +63,7 @@ struct ExploreView: View {
                     }
                     .buttonStyle(.plain)
                 } else if model.featured.loading {
-                    ProgressView("Loading featured dish")
+                    LoadingDots(label: "Loading featured dish", showsLabel: true)
                 } else if let error = model.featured.error {
                     RetryView(message: error, retry: model.services.refreshFeatured)
                 }
@@ -88,7 +88,7 @@ struct ExploreView: View {
                 .accessibilityAddTraits(.isHeader)
 
             if origins.loading {
-                ProgressView("Loading crumbs")
+                LoadingDots(label: "Loading crumbs", showsLabel: true)
             } else if origins.value.isEmpty {
                 RetryView(message: "Couldn’t load crumbs.", retry: model.services.retryOrigins)
             } else {
@@ -208,7 +208,7 @@ private struct OriginRecipesView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
                 if meals.loading {
-                    ProgressView("Loading recipes").frame(maxWidth: .infinity).padding(24)
+                    LoadingDots(label: "Loading recipes", showsLabel: true).frame(maxWidth: .infinity).padding(24)
                 } else if let error = meals.error {
                     RetryView(message: error) {
                         meals.loading = true
@@ -263,7 +263,7 @@ private struct OriginRecipeView: View {
             } else {
                 Group {
                     if result.loading {
-                        ProgressView("Loading recipe")
+                        LoadingDots(label: "Loading recipe", showsLabel: true)
                     } else {
                         RetryView(message: result.error ?? "This recipe is unavailable.") {
                             result.loading = true
@@ -295,7 +295,7 @@ struct DishSearchView: View {
     var body: some View {
         ScrollView {
             if model.search.loading {
-                ProgressView("Loading dishes").padding(32)
+                LoadingDots(label: "Loading dishes", showsLabel: true).padding(32)
             } else if let error = model.search.error {
                 RetryView(message: error, retry: model.services.retrySearch).padding(24)
             } else if model.search.value.isEmpty {
@@ -336,7 +336,7 @@ struct SavedDishesView: View {
     var body: some View {
         Group {
             if model.saved.loading {
-                ProgressView("Loading saved dishes").frame(maxWidth: .infinity, maxHeight: .infinity)
+                LoadingDots(label: "Loading saved dishes", showsLabel: true).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if model.saved.value.isEmpty {
                 if let error = model.saved.error {
                     RetryView(message: error, retry: model.services.retrySaved)
@@ -585,7 +585,7 @@ private struct DishDetailsView: View {
     private func refreshButton(action: @escaping () -> Void) -> some View {
         Button(action: action) {
             if refreshing {
-                ProgressView().controlSize(.small)
+                LoadingDots(label: "Loading another dish", dotSize: 4)
             } else {
                 Image(systemName: "arrow.clockwise")
                     .font(.subheadline.weight(.semibold))
@@ -692,23 +692,58 @@ private struct DishDetailsView: View {
 
 private struct RecipeChangeLabel: View {
     let label: LocalizedStringKey
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 0.13, paused: reduceMotion)) { context in
-            let activeDot = Int(context.date.timeIntervalSinceReferenceDate / 0.13) % 3
-            HStack(spacing: 0) {
-                Text(label)
-                ForEach(0..<3) { dot in
-                    Text(".").opacity(reduceMotion || dot == activeDot ? 1 : 0.36)
+        LoadingDots(label: label, inline: true)
+            .frame(minHeight: 44)
+    }
+}
+
+struct LoadingDots: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let label: LocalizedStringKey
+    var showsLabel = false
+    var inline = false
+    var dotSize: CGFloat = 6
+
+    private let stepDuration = 0.13
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: stepDuration, paused: reduceMotion)) { context in
+            let activeDot = Int(context.date.timeIntervalSinceReferenceDate / stepDuration) % 3
+            if inline {
+                HStack(spacing: 0) {
+                    Text(label)
+                    ForEach(0..<3) { dot in
+                        Text(".").opacity(dotOpacity(dot, activeDot: activeDot))
+                    }
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Color.recipeAccent)
+            } else {
+                VStack(spacing: 8) {
+                    HStack(spacing: dotSize) {
+                        ForEach(0..<3) { dot in
+                            Circle()
+                                .fill(Color.recipeAccent)
+                                .frame(width: dotSize, height: dotSize)
+                                .opacity(dotOpacity(dot, activeDot: activeDot))
+                        }
+                    }
+                    if showsLabel {
+                        Text(label)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
                 }
             }
         }
-        .font(.subheadline.weight(.semibold))
-        .foregroundStyle(Color.recipeAccent)
-        .frame(minHeight: 44)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(label))
+    }
+
+    private func dotOpacity(_ dot: Int, activeDot: Int) -> Double {
+        reduceMotion || dot == activeDot ? 1 : 0.36
     }
 }
 

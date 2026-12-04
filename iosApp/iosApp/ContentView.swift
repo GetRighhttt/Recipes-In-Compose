@@ -164,7 +164,8 @@ private struct BrandScreen: View {
                 .font(showsProgress ? .title.bold() : .largeTitle.bold())
                 .accessibilityAddTraits(.isHeader)
             if showsProgress {
-                SplashProgress()
+                LoadingDots(label: "Loading Crumbtrail", dotSize: 5)
+                    .frame(height: 24)
                     .padding(.top, 8)
             }
             if let subtitle {
@@ -180,24 +181,6 @@ private struct BrandScreen: View {
             let entrance = Double(SplashTiming.shared.entranceMillis) / 1_000
             withAnimation(reduceMotion ? nil : .easeInOut(duration: entrance)) { entered = true }
         }
-    }
-}
-
-private struct SplashProgress: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        TimelineView(.animation(paused: reduceMotion)) { context in
-            let seconds = context.date.timeIntervalSinceReferenceDate
-            let rotation = reduceMotion ? -90 : seconds.truncatingRemainder(dividingBy: 1.1) / 1.1 * 360
-            Circle()
-                .trim(from: 0, to: 0.28)
-                .stroke(Color.recipeAccent, style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                .rotationEffect(.degrees(rotation))
-                .frame(width: 24, height: 24)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Loading Crumbtrail")
     }
 }
 

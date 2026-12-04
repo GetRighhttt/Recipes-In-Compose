@@ -26,7 +26,7 @@ Open a walkthrough to see dish discovery and expandable recipe details.
 - Search the loaded area by restaurant name or cuisine.
 - View a selected restaurant on an interactive Google Map on Android or native MapKit map on iOS.
 - Move the destination marker and open driving directions to that location.
-- Show loading, error, and connectivity states.
+- Animated dots indicate loading and save or remove activity. The app also shows error and connectivity states.
 
 ## Implementation
 
