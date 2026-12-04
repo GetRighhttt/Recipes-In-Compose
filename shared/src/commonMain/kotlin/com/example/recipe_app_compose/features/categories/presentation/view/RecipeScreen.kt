@@ -1,5 +1,6 @@
 package com.example.recipe_app_compose.features.categories.presentation.view
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,10 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -25,6 +24,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,27 +36,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.rememberAsyncImagePainter
 import com.example.recipe_app_compose.core.components.AppMediaCard
-import com.example.recipe_app_compose.core.components.AppLoadingIndicator
-import com.example.recipe_app_compose.core.components.ConfirmationDialog
-import com.example.recipe_app_compose.features.categories.domain.model.category.Category
+import com.example.recipe_app_compose.core.util.Resource
 import com.example.recipe_app_compose.features.categories.domain.model.randommeal.RandomMeal
 import com.example.recipe_app_compose.features.categories.domain.states.RandomMealUiState
-import com.example.recipe_app_compose.features.categories.domain.states.UiState
 import com.example.recipe_app_compose.shared.generated.resources.Res
-import com.example.recipe_app_compose.shared.generated.resources.browse_by_cuisine
+import com.example.recipe_app_compose.shared.generated.resources.action_chevron_forward
 import com.example.recipe_app_compose.shared.generated.resources.discover_your_next_meal
-import com.example.recipe_app_compose.shared.generated.resources.error
 import com.example.recipe_app_compose.shared.generated.resources.featured_for_you
-import com.example.recipe_app_compose.shared.generated.resources.image
 import com.example.recipe_app_compose.shared.generated.resources.nav_favorite_outline
 import com.example.recipe_app_compose.shared.generated.resources.nav_restaurant
 import com.example.recipe_app_compose.shared.generated.resources.nav_search
 import com.example.recipe_app_compose.shared.generated.resources.nav_storefront
 import com.example.recipe_app_compose.shared.generated.resources.nearby
-import com.example.recipe_app_compose.shared.generated.resources.recipe_error_occurred
 import com.example.recipe_app_compose.shared.generated.resources.saved
 import com.example.recipe_app_compose.shared.generated.resources.search
-import com.example.recipe_app_compose.shared.generated.resources.try_again
 import com.example.recipe_app_compose.shared.generated.resources.unknown
 import com.example.recipe_app_compose.shared.generated.resources.what_would_you_like_to_do
 import com.example.recipe_app_compose.ui.theme.AppCardShape
@@ -66,9 +62,9 @@ import org.jetbrains.compose.resources.stringResource
 /** Shared Explore home screen. Hosts supply navigation and platform-only actions. */
 @Composable
 fun RecipeScreen(
-    uiState: UiState,
+    origins: Resource<List<String>>,
     featuredMealState: RandomMealUiState,
-    navigateToDetail: (Category) -> Unit,
+    onOriginSelected: (String) -> Unit,
     onSearch: () -> Unit,
     onNearbyShops: () -> Unit,
     onFavorites: () -> Unit,
@@ -78,49 +74,8 @@ fun RecipeScreen(
     topContentPadding: Dp = 0.dp,
     bottomContentPadding: Dp = 0.dp,
 ) {
-    Box(modifier.fillMaxSize()) {
-        when {
-            uiState.loading -> AppLoadingIndicator(
-                Modifier.align(Alignment.Center)
-                    .padding(top = topContentPadding, bottom = bottomContentPadding),
-            )
-            uiState.error != null -> ConfirmationDialog(
-                title = stringResource(Res.string.error),
-                message = stringResource(Res.string.recipe_error_occurred, uiState.error.orEmpty()),
-                onDismiss = onRetry,
-                onConfirm = onRetry,
-                confirmLabel = stringResource(Res.string.try_again),
-            )
-            else -> ExploreContent(
-                categories = uiState.list,
-                featuredMeal = featuredMealState.item.firstOrNull(),
-                navigateToDetail = navigateToDetail,
-                onSearch = onSearch,
-                onNearbyShops = onNearbyShops,
-                onFavorites = onFavorites,
-                onFeaturedDish = onFeaturedDish,
-                topContentPadding = topContentPadding,
-                bottomContentPadding = bottomContentPadding,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ExploreContent(
-    categories: List<Category>,
-    featuredMeal: RandomMeal?,
-    navigateToDetail: (Category) -> Unit,
-    onSearch: () -> Unit,
-    onNearbyShops: () -> Unit,
-    onFavorites: () -> Unit,
-    onFeaturedDish: () -> Unit,
-    topContentPadding: Dp,
-    bottomContentPadding: Dp,
-) {
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(2),
+    Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(
             modifier = Modifier.widthIn(max = AppSizes.MaximumReadableWidth).fillMaxWidth(),
             contentPadding = PaddingValues(
                 start = AppSpacing.Large,
@@ -128,17 +83,16 @@ private fun ExploreContent(
                 end = AppSpacing.Large,
                 bottom = bottomContentPadding + AppSpacing.Small,
             ),
-            horizontalArrangement = Arrangement.spacedBy(AppSpacing.Medium),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.Medium),
         ) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
+            item {
                 Text(
                     text = stringResource(Res.string.discover_your_next_meal),
                     style = MaterialTheme.typography.bodyLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            item(span = { GridItemSpan(maxLineSpan) }) {
+            item {
                 Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.Medium)) {
                     SectionTitle(stringResource(Res.string.what_would_you_like_to_do))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppSpacing.Small)) {
@@ -163,19 +117,16 @@ private fun ExploreContent(
                     }
                 }
             }
-            featuredMeal?.let { meal ->
-                item(span = { GridItemSpan(maxLineSpan) }) {
+            featuredMealState.item.firstOrNull()?.let { meal ->
+                item {
                     Column(verticalArrangement = Arrangement.spacedBy(AppSpacing.Medium)) {
                         SectionTitle(stringResource(Res.string.featured_for_you))
                         FeaturedMealCard(meal, onFeaturedDish)
                     }
                 }
             }
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                SectionTitle(stringResource(Res.string.browse_by_cuisine))
-            }
-            items(categories, key = { it.idCategory.value }) { category ->
-                CategoryItem(category, navigateToDetail, Modifier.fillMaxWidth())
+            item {
+                OriginBrowser(origins, onOriginSelected, onRetry)
             }
         }
     }
@@ -259,17 +210,47 @@ private fun FeaturedMealCard(meal: RandomMeal, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SectionTitle(text: String) = Text(text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+private fun SectionTitle(text: String) = Text(
+    text = text,
+    modifier = Modifier.semantics { heading() },
+    style = MaterialTheme.typography.titleLarge,
+    fontWeight = FontWeight.SemiBold,
+)
 
 @Composable
-fun CategoryItem(category: Category, navigateToDetail: (Category) -> Unit, modifier: Modifier = Modifier) {
-    AppMediaCard(
-        painter = rememberAsyncImagePainter(category.strCategoryThumb.value),
-        imageDescription = stringResource(Res.string.image),
-        onClick = { navigateToDetail(category) },
-        modifier = modifier,
-        imageAspectRatio = 16f / 9f,
+internal fun BrowseRecipeRow(
+    name: String,
+    imageUrl: String,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = AppCardShape,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
-        Text(category.strCategory.value, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Row(
+            modifier = Modifier.padding(horizontal = AppSpacing.Medium, vertical = AppSpacing.Small),
+            horizontalArrangement = Arrangement.spacedBy(AppSpacing.Medium),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Image(
+                painter = rememberAsyncImagePainter(imageUrl),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.size(56.dp).clip(RoundedCornerShape(10.dp)),
+            )
+            Text(
+                text = name,
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Icon(
+                painter = painterResource(Res.drawable.action_chevron_forward),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
+        }
     }
 }

@@ -1,6 +1,5 @@
 package com.example.recipe_app_compose.core.navigation
 
-import com.example.recipe_app_compose.features.categories.domain.model.category.Category
 import com.example.recipe_app_compose.features.categories.domain.model.ingredient.Ingredient
 import com.example.recipe_app_compose.features.categories.domain.model.randommeal.RandomMeal
 
@@ -15,7 +14,6 @@ import com.example.recipe_app_compose.features.categories.domain.model.randommea
  * @since 2026-08-22
  */
 class RecipeNavigationSelection {
-    var category: Category? = null
     var ingredient: Ingredient? = null
     var savedMeal: RandomMeal? = null
 }

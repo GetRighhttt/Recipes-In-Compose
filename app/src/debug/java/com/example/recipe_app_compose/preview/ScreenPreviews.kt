@@ -10,10 +10,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.recipe_app_compose.core.components.NetworkUnavailableScreen
-import com.example.recipe_app_compose.features.categories.domain.states.UiState
+import com.example.recipe_app_compose.core.util.Resource
+import com.example.recipe_app_compose.features.categories.domain.model.details.MealSummary
 import com.example.recipe_app_compose.features.categories.domain.states.RandomMealUiState
-import com.example.recipe_app_compose.features.categories.presentation.view.DetailScreen
 import com.example.recipe_app_compose.features.categories.presentation.view.AboutSheetContent
+import com.example.recipe_app_compose.features.categories.presentation.view.OriginRecipesScreen
 import com.example.recipe_app_compose.features.categories.presentation.view.IngredientDetailContent
 import com.example.recipe_app_compose.features.categories.presentation.view.IngredientSearchContent
 import com.example.recipe_app_compose.features.categories.presentation.view.MealDBScreen
@@ -66,14 +67,14 @@ private fun OnboardingPreview() = PreviewSurface {
 
 @AppScreenPreview
 @Composable
-private fun BrowseCuisinesPreview() = PreviewSurface {
+private fun BrowseOriginsPreview() = PreviewSurface {
     RecipeScreen(
-        uiState = UiState(loading = false, list = previewCategories),
+        origins = Resource.Success(previewOrigins),
         featuredMealState = RandomMealUiState(
             loading = false,
             item = listOf(previewMeals.first()),
         ),
-        navigateToDetail = {},
+        onOriginSelected = {},
         onSearch = {},
         onNearbyShops = {},
         onFavorites = {},
@@ -84,8 +85,15 @@ private fun BrowseCuisinesPreview() = PreviewSurface {
 
 @AppScreenPreview
 @Composable
-private fun CuisineDetailsPreview() = PreviewSurface {
-    DetailScreen(category = previewCategories.first())
+private fun OriginRecipesPreview() = PreviewSurface {
+    OriginRecipesScreen(
+        meals = Resource.Success(previewMeals.map { meal ->
+            MealSummary(meal.idMeal.orEmpty(), meal.strMeal.orEmpty(), meal.strMealThumb.orEmpty())
+        }),
+        onMealSelected = {},
+        onRetry = {},
+        topContentPadding = 0.dp,
+    )
 }
 
 @AppScreenPreview

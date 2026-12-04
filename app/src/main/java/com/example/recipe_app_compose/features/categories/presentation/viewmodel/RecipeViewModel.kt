@@ -14,13 +14,13 @@ class RecipeViewModel(
 ) : ViewModel() {
     val searchQuery = store.searchQuery
     val isSearching = store.isSearching
-    val uiState = store.uiState
+    val origins = store.origins
     val ingUiState = store.ingredientUiState
     val randUiState = store.randomMealUiState
     internal val ingredientsList = store.ingredients
 
     internal fun onSearchTextChange(text: String) = store.onSearchTextChange(text)
-    internal fun fetchCategories() = store.fetchCategories()
+    internal fun fetchOrigins() = store.fetchOrigins()
     internal fun fetchRandomMeal() = store.fetchRandomMeal()
     internal fun fetchIngredients(query: String = SEARCH_DEFAULT) = store.fetchIngredients(query)
 

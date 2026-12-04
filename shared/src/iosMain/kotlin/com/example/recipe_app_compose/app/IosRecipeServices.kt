@@ -3,11 +3,13 @@ package com.example.recipe_app_compose.app
 import com.example.recipe_app_compose.core.onboarding.CURRENT_ONBOARDING_VERSION
 import com.example.recipe_app_compose.core.onboarding.OnboardingCompletionStore
 import com.example.recipe_app_compose.core.persistence.iosPersistenceModule
+import com.example.recipe_app_compose.core.util.Resource
 import com.example.recipe_app_compose.di.sharedAppModule
-import com.example.recipe_app_compose.features.categories.domain.model.category.Category
 import com.example.recipe_app_compose.features.categories.domain.model.details.MealDetails
+import com.example.recipe_app_compose.features.categories.domain.model.details.MealSummary
 import com.example.recipe_app_compose.features.categories.domain.model.details.toMealDetails
 import com.example.recipe_app_compose.features.categories.domain.model.details.toRandomMeal
+import com.example.recipe_app_compose.features.categories.domain.repository.RecipeRepository
 import com.example.recipe_app_compose.features.categories.presentation.FavoritesStore
 import com.example.recipe_app_compose.features.categories.presentation.RecipeStore
 import com.example.recipe_app_compose.features.location.domain.location.IosLocationAccess
@@ -66,12 +68,12 @@ class IosRecipeServices {
     }
 
     fun observeExplore(
-        onCategories: (List<IosRecipeCategory>, Boolean, String?) -> Unit,
+        onOrigins: (List<String>, Boolean, String?) -> Unit,
         onFeatured: (MealDetails?, Boolean, String?) -> Unit,
     ) {
         observers.launch {
-            recipes.value.uiState.collect { state ->
-                onCategories(state.list.map(::IosRecipeCategory), state.loading, state.error)
+            recipes.value.origins.collect { state ->
+                onOrigins(state.data.orEmpty(), state is Resource.Loading, state.message)
             }
         }
         observers.launch {
@@ -110,7 +112,22 @@ class IosRecipeServices {
         store.restoreLocationPreference()
     }
 
-    fun retryCategories() { recipes.value.fetchCategories() }
+    val featuredOrigins: List<String> get() = RecipeStore.featuredOrigins
+
+    fun retryOrigins() { recipes.value.fetchOrigins() }
+
+    @Throws(CancellationException::class)
+    suspend fun originMeals(origin: String): IosOriginMealsResult {
+        val result = container.koin.get<RecipeRepository>().getOriginMeals(origin)
+        return IosOriginMealsResult(result.data.orEmpty(), result.message)
+    }
+
+    @Throws(CancellationException::class)
+    suspend fun mealDetails(id: String): IosMealDetailsResult {
+        val result = container.koin.get<RecipeRepository>().getMealById(id)
+        return IosMealDetailsResult(result.data?.toMealDetails(), result.message)
+    }
+
     fun refreshFeatured() { recipes.value.fetchRandomMeal() }
     fun searchDishes(query: String) { recipes.value.onSearchTextChange(query) }
     fun retrySearch() {
@@ -148,15 +165,6 @@ class IosRecipeServices {
     }
 }
 
-/**
- * Exposes category value classes as strings for Swift.
- *
- * @author Stefan Bayne
- * @since 2026-12-04
- */
-class IosRecipeCategory internal constructor(category: Category) {
-    val id = category.idCategory.value
-    val name = category.strCategory.value
-    val imageUrl = category.strCategoryThumb.value
-    val description = category.strCategoryDescription.value
-}
+class IosOriginMealsResult internal constructor(val meals: List<MealSummary>, val error: String?)
+
+class IosMealDetailsResult internal constructor(val meal: MealDetails?, val error: String?)

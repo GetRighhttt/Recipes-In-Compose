@@ -169,21 +169,24 @@ class MainActivity : ComponentActivity() {
                         currentRoute == CategoryScreen.FavoriteScreen.route -> ScreenInfoPage.Saved
                         else -> null
                     }
-                    val screenTitle = when (currentRoute) {
-                        CategoryScreen.DetailScreen.route -> R.string.category_details
+                    val originTitle = currentBackStackEntry?.arguments?.getString(CategoryScreen.OriginRecipes.ARGUMENT)
+                    val screenTitle = originTitle ?: stringResource(when (currentRoute) {
+                        CategoryScreen.OriginRecipes.route -> R.string.crumbs
                         CategoryScreen.RandomMealScreen.route -> R.string.featured_dish
                         CategoryScreen.IngredientScreen.route -> R.string.search
                         CategoryScreen.IngredientDetailScreen.route -> R.string.recipe_details
+                        CategoryScreen.OriginRecipe.route -> R.string.recipe_details
                         CategoryScreen.FavoriteDetailScreen.route -> R.string.recipe_details
                         CategoryScreen.FavoriteScreen.route -> R.string.saved
                         CategoryScreen.NearbyScreen.route -> R.string.nearby
                         CategoryScreen.MapScreen.route -> R.string.shop_location
                         else -> R.string.explore
-                    }
+                    })
                     val centerTopBar = isExplore || when (currentRoute) {
-                        CategoryScreen.DetailScreen.route,
+                        CategoryScreen.OriginRecipes.route,
                         CategoryScreen.RandomMealScreen.route,
                         CategoryScreen.IngredientDetailScreen.route,
+                        CategoryScreen.OriginRecipe.route,
                         CategoryScreen.FavoriteDetailScreen.route -> true
                         else -> false
                     }
@@ -267,7 +270,7 @@ class MainActivity : ComponentActivity() {
                                     scrollBehavior = scrollBehavior,
                                     title = {
                                         Text(
-                                            text = stringResource(screenTitle),
+                                            text = screenTitle,
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.SemiBold,
                                         )
@@ -283,7 +286,7 @@ class MainActivity : ComponentActivity() {
                                     scrollBehavior = scrollBehavior,
                                     title = {
                                         Text(
-                                            text = stringResource(screenTitle),
+                                            text = screenTitle,
                                             style = if (compactTopBar) {
                                                 MaterialTheme.typography.titleMedium
                                             } else {

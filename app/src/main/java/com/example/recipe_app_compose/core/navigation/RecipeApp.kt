@@ -3,12 +3,22 @@ package com.example.recipe_app_compose.core.navigation
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.NavHostController
@@ -16,7 +26,11 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.example.recipe_app_compose.features.categories.presentation.view.DetailScreen
+import com.example.recipe_app_compose.R
+import com.example.recipe_app_compose.core.components.AppLoadingIndicator
+import com.example.recipe_app_compose.core.util.Resource
+import com.example.recipe_app_compose.features.categories.domain.repository.RecipeRepository
+import com.example.recipe_app_compose.features.categories.presentation.view.OriginRecipesScreen
 import com.example.recipe_app_compose.features.categories.presentation.view.FavoritesScreen
 import com.example.recipe_app_compose.features.categories.presentation.view.IngredientDetailScreen
 import com.example.recipe_app_compose.features.categories.presentation.view.IngredientScreen
@@ -47,7 +61,7 @@ fun RecipeApp(
     toolbarPadding: PaddingValues,
 ) {
     val selection: RecipeNavigationSelection = koinInject()
-    val navState by recipeViewModel.uiState.collectAsStateWithLifecycle(
+    val origins by recipeViewModel.origins.collectAsStateWithLifecycle(
         minActiveState = Lifecycle.State.RESUMED,
     )
     val featuredMealState by recipeViewModel.randUiState.collectAsStateWithLifecycle(
@@ -69,12 +83,11 @@ fun RecipeApp(
             route = CategoryScreen.RecipeScreen.route
         ) {
             RecipeScreen(
-                uiState = navState,
+                origins = origins,
                 featuredMealState = featuredMealState,
-                navigateToDetail = {
-                    selection.category = it
+                onOriginSelected = { origin ->
                     navController.navigate(
-                        CategoryScreen.DetailScreen.route
+                        CategoryScreen.OriginRecipes.createRoute(origin)
                     ) {
                         launchSingleTop = true
                     }
@@ -97,16 +110,54 @@ fun RecipeApp(
                         launchSingleTop = true
                     }
                 },
-                onRetry = recipeViewModel::fetchCategories,
+                onRetry = recipeViewModel::fetchOrigins,
                 topContentPadding = topContentPadding,
                 bottomContentPadding = bottomContentPadding,
             )
         }
         composable(
-            route = CategoryScreen.DetailScreen.route
-        ) {
-            selection.category?.let { category ->
-                DetailScreen(category = category, topContentPadding = topContentPadding)
+            route = CategoryScreen.OriginRecipes.route,
+            arguments = listOf(navArgument(CategoryScreen.OriginRecipes.ARGUMENT) { type = NavType.StringType }),
+        ) { entry ->
+            val name = entry.arguments?.getString(CategoryScreen.OriginRecipes.ARGUMENT).orEmpty()
+            val repository: RecipeRepository = koinInject()
+            RecipeRequest(name, { repository.getOriginMeals(name) }) { meals, retry ->
+                OriginRecipesScreen(
+                    meals = meals,
+                    onMealSelected = { meal ->
+                        navController.navigate(CategoryScreen.OriginRecipe.createRoute(meal.id)) {
+                            launchSingleTop = true
+                        }
+                    },
+                    onRetry = retry,
+                    topContentPadding = topContentPadding,
+                )
+            }
+        }
+        composable(
+            route = CategoryScreen.OriginRecipe.route,
+            arguments = listOf(navArgument(CategoryScreen.OriginRecipe.ARGUMENT) { type = NavType.StringType }),
+        ) { entry ->
+            val mealId = entry.arguments?.getString(CategoryScreen.OriginRecipe.ARGUMENT).orEmpty()
+            val repository: RecipeRepository = koinInject()
+            RecipeRequest(mealId, { repository.getMealById(mealId) }) { result, retry ->
+                val meal = result.data
+                if (meal != null) {
+                    IngredientDetailScreen(ingredient = meal, topContentPadding = topContentPadding)
+                } else {
+                    Column(
+                        modifier = Modifier.fillMaxSize().padding(top = topContentPadding),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        if (result is Resource.Loading) {
+                            AppLoadingIndicator()
+                        } else {
+                            Text(stringResource(R.string.origin_recipe_unavailable))
+                            TextButton(onClick = retry) { Text(stringResource(R.string.try_again)) }
+                        }
+                    }
+                }
             }
         }
         composable(
@@ -222,4 +273,18 @@ fun RecipeApp(
             }
         }
     }
+}
+
+@Composable
+private fun <T> RecipeRequest(
+    key: String,
+    load: suspend () -> Resource<T>,
+    content: @Composable (Resource<T>, () -> Unit) -> Unit,
+) {
+    val attempt = remember(key) { mutableIntStateOf(0) }
+    val result by produceState<Resource<T>>(Resource.Loading(), key, attempt.intValue) {
+        value = Resource.Loading()
+        value = load()
+    }
+    content(result) { attempt.intValue++ }
 }

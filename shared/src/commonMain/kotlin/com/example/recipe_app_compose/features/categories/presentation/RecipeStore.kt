@@ -4,7 +4,6 @@ import com.example.recipe_app_compose.core.util.Resource
 import com.example.recipe_app_compose.features.categories.domain.repository.RecipeRepository
 import com.example.recipe_app_compose.features.categories.domain.states.IngredientUiState
 import com.example.recipe_app_compose.features.categories.domain.states.RandomMealUiState
-import com.example.recipe_app_compose.features.categories.domain.states.UiState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -27,13 +26,13 @@ class RecipeStore(
 ) {
     private val mutableSearchQuery = MutableStateFlow("")
     private val mutableIsSearching = MutableStateFlow(false)
-    private val mutableUiState = MutableStateFlow(UiState())
+    private val mutableOrigins = MutableStateFlow<Resource<List<String>>>(Resource.Loading())
     private val mutableIngredientUiState = MutableStateFlow(IngredientUiState())
     private val mutableRandomMealUiState = MutableStateFlow(RandomMealUiState())
 
     val searchQuery: StateFlow<String> = mutableSearchQuery
     val isSearching: StateFlow<Boolean> = mutableIsSearching
-    val uiState: StateFlow<UiState> = mutableUiState
+    val origins: StateFlow<Resource<List<String>>> = mutableOrigins
     val ingredientUiState: StateFlow<IngredientUiState> = mutableIngredientUiState
     val randomMealUiState: StateFlow<RandomMealUiState> = mutableRandomMealUiState
     private var ingredientSearchJob: Job? = null
@@ -57,13 +56,9 @@ class RecipeStore(
         }
     }
 
-    fun fetchCategories() = scope.launch {
-        mutableUiState.update { it.copy(loading = true, error = null) }
-        when (val response = repository.getCategories()) {
-            is Resource.Success -> mutableUiState.update { it.copy(loading = false, list = response.data?.categories.orEmpty(), error = null) }
-            is Resource.Error -> mutableUiState.update { it.copy(loading = false, error = "Error fetching categories.") }
-            is Resource.Loading -> Unit
-        }
+    fun fetchOrigins() = scope.launch {
+        mutableOrigins.value = Resource.Loading()
+        mutableOrigins.value = repository.getOrigins()
     }
 
     fun fetchRandomMeal() = scope.launch {
@@ -89,13 +84,14 @@ class RecipeStore(
     }
 
     init {
-        fetchCategories()
+        fetchOrigins()
         fetchRandomMeal()
         fetchIngredients()
     }
 
     companion object {
         const val SEARCH_DEFAULT = "A"
+        val featuredOrigins = listOf("Italy", "Mexico", "Japan")
         private const val SEARCH_DEBOUNCE_MILLIS = 500L
     }
 }

@@ -214,10 +214,10 @@ private struct OnboardingView: View {
     }
 
     private let pages = [
-        Page(section: "Discover", title: "Find something worth cooking",
-             description: "Browse cuisines, search by dish name, and open complete recipes whenever inspiration strikes.",
+        Page(section: "Discover", title: "Follow the crumbs",
+             description: "Explore cuisines, search by dish name, and open complete recipes whenever inspiration strikes.",
              icon: "fork.knife"),
-        Page(section: "Save", title: "Keep the dishes you love",
+        Page(section: "Save", title: "Keep your favorite crumbs",
              description: "Build a personal collection of favorites so your best discoveries are always easy to find.",
              icon: "heart.fill"),
         Page(section: "Explore nearby", title: "Turn appetite into a destination",
@@ -339,7 +339,7 @@ private struct ScreenHelpView: View {
                         Text("Search for a restaurant or type of food. Tap a result to see it on the map and open driving directions.")
                     }
                 case .saved:
-                    Section("Keep recipes handy") {
+                    Section("Keep your crumbs handy") {
                         Text("Tap the heart on a recipe to add it here. Tap a saved dish to open it.")
                     }
                     Section("Remove a dish") {
@@ -377,7 +377,9 @@ private struct AboutView: View {
         NavigationStack {
             List {
                 Section(appDisplayName) {
-                    LabeledContent("Version", value: Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
+                    if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
+                        LabeledContent("Version", value: version)
+                    }
                 }
                 Section("Data and source") {
                     AboutLink(title: "TheMealDB", url: "https://www.themealdb.com/api.php")

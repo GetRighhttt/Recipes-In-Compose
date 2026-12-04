@@ -1,5 +1,6 @@
 package com.example.recipe_app_compose.core.navigation
 
+import android.net.Uri
 import androidx.navigation.NavHostController
 import androidx.navigation.NavGraph.Companion.findStartDestination
 
@@ -11,7 +12,14 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
  */
 sealed class CategoryScreen(val route: String) {
     data object RecipeScreen : CategoryScreen("recipe_screen")
-    data object DetailScreen : CategoryScreen("detail_screen")
+    data object OriginRecipes : CategoryScreen("origin_recipes/{origin}") {
+        const val ARGUMENT = "origin"
+        fun createRoute(origin: String) = "origin_recipes/${Uri.encode(origin)}"
+    }
+    data object OriginRecipe : CategoryScreen("origin_recipe/{mealId}") {
+        const val ARGUMENT = "mealId"
+        fun createRoute(mealId: String) = "origin_recipe/${Uri.encode(mealId)}"
+    }
     data object RandomMealScreen : CategoryScreen("random_meal_screen")
     data object IngredientScreen : CategoryScreen("ingredient_screen")
     data object IngredientDetailScreen : CategoryScreen("ingredient_detail_screen")

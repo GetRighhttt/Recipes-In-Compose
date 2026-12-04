@@ -1,10 +1,5 @@
 package com.example.recipe_app_compose.preview
 
-import com.example.recipe_app_compose.features.categories.domain.model.category.Category
-import com.example.recipe_app_compose.features.categories.domain.model.category.CategoryDescription
-import com.example.recipe_app_compose.features.categories.domain.model.category.CategoryId
-import com.example.recipe_app_compose.features.categories.domain.model.category.CategoryName
-import com.example.recipe_app_compose.features.categories.domain.model.category.CategoryThumb
 import com.example.recipe_app_compose.features.categories.domain.model.ingredient.Ingredient
 import com.example.recipe_app_compose.features.categories.domain.model.randommeal.RandomMeal
 import com.example.recipe_app_compose.features.location.domain.model.yelp.YelpCategories
@@ -16,38 +11,13 @@ private const val PREVIEW_IMAGE_URL =
     "android.resource://com.example.recipe_app_compose/drawable/dining_two"
 
 /**
- * Supplies sample category data so previews can render without loading the recipe catalogue.
+ * Supplies sample cuisine names so previews can render without loading the recipe catalogue.
  *
  * @author Stefan Bayne
  * @since 2026-08-20
  */
-internal val previewCategories = listOf(
-    Category(
-        idCategory = CategoryId("1"),
-        strCategory = CategoryName("Mediterranean"),
-        strCategoryThumb = CategoryThumb(PREVIEW_IMAGE_URL),
-        strCategoryDescription = CategoryDescription(
-            "Mediterranean cooking highlights vegetables, grains, seafood, olive oil, " +
-                "and bright herbs in approachable dishes made for sharing."
-        ),
-    ),
-    Category(
-        idCategory = CategoryId("2"),
-        strCategory = CategoryName("Vegetarian"),
-        strCategoryThumb = CategoryThumb(PREVIEW_IMAGE_URL),
-        strCategoryDescription = CategoryDescription(
-            "Vegetarian recipes build satisfying meals around seasonal produce, legumes, " +
-                "whole grains, and deeply flavored sauces."
-        ),
-    ),
-    Category(
-        idCategory = CategoryId("3"),
-        strCategory = CategoryName("Seafood"),
-        strCategoryThumb = CategoryThumb(PREVIEW_IMAGE_URL),
-        strCategoryDescription = CategoryDescription(
-            "Seafood dishes range from quick weeknight preparations to slow-cooked stews."
-        ),
-    ),
+internal val previewOrigins = listOf(
+    "France", "Italy", "Japan", "Mexico",
 )
 
 internal val previewMeals = listOf(
