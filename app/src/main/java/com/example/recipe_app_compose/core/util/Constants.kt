@@ -2,6 +2,12 @@ package com.example.recipe_app_compose.core.util
 
 import com.example.recipe_app_compose.BuildConfig
 
+/**
+ * Collects BuildConfig values and endpoint paths used by the Android recipe app.
+ *
+ * @author Stefan Bayne
+ * @since 2024-09-20
+ */
 object Constants {
     const val BASE_URL = BuildConfig.BASE_URL
     const val CATEGORY_ENDPOINT = "categories.php"

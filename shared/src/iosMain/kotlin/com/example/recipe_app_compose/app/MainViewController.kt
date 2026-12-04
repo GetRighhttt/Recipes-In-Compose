@@ -18,6 +18,9 @@ import platform.UIKit.UIViewController
  *
  * Swift owns the application lifecycle and places this controller in its view
  * hierarchy. The shared shell owns onboarding and the migrated recipe flow.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-22
  */
 fun MainViewController(): UIViewController = ComposeUIViewController {
     // SwiftUI supplies a full-screen host; Compose owns the one safe-area inset

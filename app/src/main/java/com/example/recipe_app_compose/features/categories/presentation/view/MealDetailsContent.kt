@@ -45,6 +45,12 @@ import com.example.recipe_app_compose.ui.theme.AppControlShape
 import com.example.recipe_app_compose.ui.theme.AppSizes
 import com.example.recipe_app_compose.ui.theme.AppSpacing
 
+/**
+ * Connects recipe details to the Android screen layout and favorite action.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-20
+ */
 @Composable
 internal fun MealDetailsPage(
     meal: MealDetails,

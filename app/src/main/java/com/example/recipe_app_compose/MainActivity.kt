@@ -63,6 +63,12 @@ import com.example.recipe_app_compose.features.onboarding.presentation.Onboardin
 import com.example.recipe_app_compose.ui.theme.AppTheme
 import kotlinx.coroutines.launch
 
+/**
+ * Hosts the Android recipe flow and observes network availability for offline recovery.
+ *
+ * @author Stefan Bayne
+ * @since 2024-09-20
+ */
 class MainActivity : ComponentActivity() {
     companion object {
         internal const val EXTRA_SHOW_ONBOARDING_COMPLETION =

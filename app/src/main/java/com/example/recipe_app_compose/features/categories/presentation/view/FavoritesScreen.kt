@@ -58,6 +58,12 @@ import com.example.recipe_app_compose.features.categories.presentation.viewmodel
 import com.example.recipe_app_compose.ui.theme.AppSpacing
 import org.koin.compose.viewmodel.koinViewModel
 
+/**
+ * Shows locally saved meals and connects selection and deletion to the database ViewModel.
+ *
+ * @author Stefan Bayne
+ * @since 2024-09-23
+ */
 @Composable
 fun FavoritesScreen(
     onMealSelected: (RandomMeal) -> Unit,

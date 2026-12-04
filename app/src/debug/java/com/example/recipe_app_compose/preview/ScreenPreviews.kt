@@ -23,6 +23,12 @@ import com.example.recipe_app_compose.features.categories.presentation.view.Save
 import com.example.recipe_app_compose.features.onboarding.presentation.OnboardingScreen
 import com.example.recipe_app_compose.ui.theme.AppTheme
 
+/**
+ * Applies the same device and theme preview settings across the recipe screens.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-20
+ */
 @Preview(
     name = "Light",
     group = "Screens",

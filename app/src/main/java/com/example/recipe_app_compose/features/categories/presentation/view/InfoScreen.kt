@@ -21,6 +21,12 @@ import com.example.recipe_app_compose.ui.theme.AppCardShape
 import com.example.recipe_app_compose.ui.theme.AppSizes
 import com.example.recipe_app_compose.ui.theme.AppSpacing
 
+/**
+ * Shows project information and links from the Android recipe app.
+ *
+ * @author Stefan Bayne
+ * @since 2024-09-23
+ */
 @Composable
 fun InfoScreen(modifier: Modifier) {
     Box(

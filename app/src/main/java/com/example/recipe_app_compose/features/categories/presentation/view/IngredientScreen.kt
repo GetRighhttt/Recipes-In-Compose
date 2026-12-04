@@ -72,6 +72,12 @@ import com.example.recipe_app_compose.ui.theme.AppCardShape
 import com.example.recipe_app_compose.ui.theme.AppSpacing
 import org.koin.compose.viewmodel.koinViewModel
 
+/**
+ * Displays dish search results from shared recipe state and passes the selected dish to its detail route.
+ *
+ * @author Stefan Bayne
+ * @since 2024-09-22
+ */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun IngredientScreen(

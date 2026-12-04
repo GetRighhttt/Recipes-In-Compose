@@ -3,7 +3,12 @@ package com.example.recipe_app_compose.features.categories.presentation.viewmode
 import androidx.lifecycle.ViewModel
 import com.example.recipe_app_compose.features.categories.presentation.RecipeStore
 
-/** Android lifecycle adapter around the shared recipe state holder. */
+/**
+ * Android lifecycle adapter around the shared recipe state holder.
+ *
+ * @author Stefan Bayne
+ * @since 2024-09-20
+ */
 class RecipeViewModel(
     private val store: RecipeStore,
 ) : ViewModel() {

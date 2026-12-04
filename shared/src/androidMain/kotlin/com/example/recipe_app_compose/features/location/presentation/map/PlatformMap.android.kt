@@ -25,6 +25,12 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 
+/**
+ * Shows the selected location in Google Maps and forwards marker actions to shared UI.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-22
+ */
 @Composable
 actual fun PlatformLocationMap(
     initialLocation: LocationData,

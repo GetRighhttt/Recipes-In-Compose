@@ -6,6 +6,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/**
+ * Checks that saved status uses a matching meal ID and rejects blank IDs.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-22
+ */
 class MealDetailsStateTest {
     @Test
     fun `matching remote meal id is saved`() {

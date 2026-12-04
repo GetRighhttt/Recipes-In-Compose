@@ -4,7 +4,12 @@ import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-/** Uses the existing Android database path so saved recipes survive migration. */
+/**
+ * Uses the existing Android database path so saved recipes survive migration.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-22
+ */
 fun getRandomMealDatabaseBuilder(
     context: Context,
 ): RoomDatabase.Builder<RandomMealDatabase> {

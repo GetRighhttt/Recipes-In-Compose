@@ -10,6 +10,11 @@ private val Context.locationDataStore by preferencesDataStore(
     name = LOCATION_DATA_STORE_NAME,
 )
 
-/** Keeps the existing Android DataStore file while shared code owns its schema and behavior. */
+/**
+ * Keeps the existing Android DataStore file while shared code owns its schema and behavior.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-22
+ */
 fun locationPreferenceDataStore(context: Context): DataStore<Preferences> =
     context.applicationContext.locationDataStore

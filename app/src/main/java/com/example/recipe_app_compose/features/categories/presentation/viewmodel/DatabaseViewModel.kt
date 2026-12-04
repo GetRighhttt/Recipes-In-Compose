@@ -14,6 +14,12 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/**
+ * Observes saved meals and reports errors from save and delete operations.
+ *
+ * @author Stefan Bayne
+ * @since 2024-09-26
+ */
 class DatabaseViewModel(
     private val repository: DatabaseRepository,
 ) : ViewModel() {

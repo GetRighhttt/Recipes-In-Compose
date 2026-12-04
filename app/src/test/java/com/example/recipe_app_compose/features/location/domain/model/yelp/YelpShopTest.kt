@@ -3,6 +3,12 @@ package com.example.recipe_app_compose.features.location.domain.model.yelp
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
+/**
+ * Checks how ratings and phone numbers are formatted for Yelp businesses.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-15
+ */
 class YelpShopTest {
     @Test
     fun `rating keeps Yelp half-star precision without a trailing zero`() {

@@ -15,6 +15,12 @@ import com.example.recipe_app_compose.features.location.domain.model.yelp.YelpSh
 private const val PREVIEW_IMAGE_URL =
     "android.resource://com.example.recipe_app_compose/drawable/dining_two"
 
+/**
+ * Supplies sample category data so previews can render without loading the recipe catalogue.
+ *
+ * @author Stefan Bayne
+ * @since 2026-08-20
+ */
 internal val previewCategories = listOf(
     Category(
         idCategory = CategoryId("1"),
