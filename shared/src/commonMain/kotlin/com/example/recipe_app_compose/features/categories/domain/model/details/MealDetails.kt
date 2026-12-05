@@ -14,6 +14,7 @@ data class MealDetails(
     val youtubeUrl: String,
     val instructions: String,
     val ingredients: List<String>,
+    val origin: String = cuisine,
 )
 
 fun RandomMeal.toMealDetails() = MealDetails(
@@ -22,6 +23,7 @@ fun RandomMeal.toMealDetails() = MealDetails(
     imageUrl = strMealThumb.orEmpty().trim(),
     category = strCategory.orEmpty().trim(),
     cuisine = strArea.orEmpty().trim(),
+    origin = origin,
     sourceUrl = strSource.orEmpty().trim(),
     youtubeUrl = strYoutube.orEmpty().trim(),
     instructions = strInstructions.orEmpty().trim(),

@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import com.example.recipe_app_compose.core.onboarding.DataStoreOnboardingCompletionStore
 import com.example.recipe_app_compose.core.onboarding.OnboardingCompletionStore
+import com.example.recipe_app_compose.features.categories.data.CuisineTrail
 import com.example.recipe_app_compose.features.location.data.preferences.DataStoreLocationPreferenceStore
 import com.example.recipe_app_compose.features.location.data.remote.YelpApiConfiguration
 import com.example.recipe_app_compose.features.location.data.remote.localIosYelpApiKey
@@ -23,6 +24,7 @@ private val onboardingDataStore by lazy {
 private val locationDataStore by lazy {
     createPreferenceDataStore("location_preferences")
 }
+private val cuisineTrailDataStore by lazy { createPreferenceDataStore("cuisine_trail") }
 
 /**
  * iOS contributes file locations; common code owns preference keys and behavior.
@@ -33,6 +35,7 @@ private val locationDataStore by lazy {
 val iosPersistenceModule = module {
     single { buildRandomMealDatabase(getRandomMealDatabaseBuilder()) }
     single { get<RandomMealDatabase>().randomMealDao() }
+    single { CuisineTrail(cuisineTrailDataStore) }
     single<OnboardingCompletionStore> {
         DataStoreOnboardingCompletionStore(onboardingDataStore)
     }

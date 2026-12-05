@@ -44,6 +44,7 @@ fun RandomMealPage(
     viewModel: RecipeViewModel,
     modifier: Modifier = Modifier,
     topContentPadding: Dp = 0.dp,
+    trailAction: (@Composable () -> Unit)? = null,
 ) {
     val uiState by viewModel.randUiState.collectAsStateWithLifecycle(
         minActiveState = Lifecycle.State.RESUMED,
@@ -84,6 +85,7 @@ fun RandomMealPage(
                 categories = uiState.item,
                 topContentPadding = topContentPadding,
                 headerAction = { meal -> RecipeSaveAction(meal, enabled = !uiState.loading) },
+                trailAction = trailAction,
             )
         }
     }
@@ -94,6 +96,7 @@ fun RandomCategoryScreen(
     categories: List<RandomMeal>,
     topContentPadding: Dp = 0.dp,
     headerAction: @Composable (RandomMeal) -> Unit,
+    trailAction: (@Composable () -> Unit)? = null,
 ) {
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -111,6 +114,7 @@ fun RandomCategoryScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(AppSpacing.Large),
         ) {
+            if (trailAction != null) item { trailAction() }
             items(
                 items = categories,
                 key = { it.idMeal ?: "local:${it.id}" },

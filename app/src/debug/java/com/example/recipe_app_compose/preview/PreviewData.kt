@@ -2,6 +2,7 @@ package com.example.recipe_app_compose.preview
 
 import com.example.recipe_app_compose.features.categories.domain.model.ingredient.Ingredient
 import com.example.recipe_app_compose.features.categories.domain.model.randommeal.RandomMeal
+import com.example.recipe_app_compose.features.categories.presentation.RecipeStore
 import com.example.recipe_app_compose.features.location.domain.model.yelp.YelpCategories
 import com.example.recipe_app_compose.features.location.domain.model.yelp.YelpCoordinates
 import com.example.recipe_app_compose.features.location.domain.model.yelp.YelpLocations
@@ -16,9 +17,7 @@ private const val PREVIEW_IMAGE_URL =
  * @author Stefan Bayne
  * @since 2026-08-20
  */
-internal val previewOrigins = listOf(
-    "France", "Italy", "Japan", "Mexico",
-)
+internal val previewOrigins = RecipeStore.featuredOrigins.map { it.country }.sorted()
 
 internal val previewMeals = listOf(
     RandomMeal(

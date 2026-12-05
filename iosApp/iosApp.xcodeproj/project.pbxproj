@@ -13,6 +13,9 @@
 		A10000000000000000000006 /* RecipeModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* RecipeModel.swift */; };
 		A10000000000000000000007 /* RecipeViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* RecipeViews.swift */; };
 		A10000000000000000000008 /* NearbyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* NearbyView.swift */; };
+		A10000000000000000000009 /* inter_regular.otf in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000009 /* inter_regular.otf */; };
+		A1000000000000000000000A /* inter_semibold.otf in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* inter_semibold.otf */; };
+		A1000000000000000000000B /* inter_ofl.txt in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000B /* inter_ofl.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -24,6 +27,9 @@
 		A20000000000000000000006 /* RecipeModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeModel.swift; sourceTree = "<group>"; };
 		A20000000000000000000007 /* RecipeViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeViews.swift; sourceTree = "<group>"; };
 		A20000000000000000000008 /* NearbyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NearbyView.swift; sourceTree = "<group>"; };
+		A20000000000000000000009 /* inter_regular.otf */ = {isa = PBXFileReference; lastKnownFileType = file; name = inter_regular.otf; path = ../shared/src/commonMain/composeResources/font/inter_regular.otf; sourceTree = SOURCE_ROOT; };
+		A2000000000000000000000A /* inter_semibold.otf */ = {isa = PBXFileReference; lastKnownFileType = file; name = inter_semibold.otf; path = ../shared/src/commonMain/composeResources/font/inter_semibold.otf; sourceTree = SOURCE_ROOT; };
+		A2000000000000000000000B /* inter_ofl.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = inter_ofl.txt; path = ../shared/src/commonMain/composeResources/files/inter_ofl.txt; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -129,6 +135,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000003 /* Assets.xcassets in Resources */,
+				A10000000000000000000009 /* inter_regular.otf in Resources */,
+				A1000000000000000000000A /* inter_semibold.otf in Resources */,
+				A1000000000000000000000B /* inter_ofl.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -66,16 +66,13 @@ private enum RecipeTab: String, Identifiable {
 
 private struct RecipeTabs: View {
     @State private var tab = RecipeTab.explore
+    @State private var explorePath: [ExploreDestination] = []
     @State private var infoPage: RecipeTab?
 
     var body: some View {
         TabView(selection: $tab) {
-            NavigationStack {
-                ExploreView(
-                    onSearch: { tab = .search },
-                    onNearby: { tab = .nearby },
-                    onSaved: { tab = .saved }
-                )
+            NavigationStack(path: $explorePath) {
+                ExploreView(path: $explorePath)
                 .navigationTitle("Explore")
                 .navigationBarTitleDisplayMode(.inline)
                 .recipeNavigationBar()
