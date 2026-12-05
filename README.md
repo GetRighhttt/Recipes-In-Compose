@@ -61,10 +61,9 @@ Use Android Studio with Android SDK 37, or macOS and Xcode for iOS. Android supp
 ```sh
 git clone https://github.com/GetRighhttt/RecipeCompose.git
 cd RecipeCompose
-git switch develop
 ```
 
-The source and screenshots described here are from `develop`. The repository keeps its original RecipeCompose name locally.
+This README describes the Android and iOS implementation on `master`. The clone and build paths still use RecipeCompose.
 
 Add these values to the root `local.properties` file, alongside Android Studio's `sdk.dir` entry:
 
