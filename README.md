@@ -6,13 +6,12 @@ I started this project as Recipe Compose to learn Jetpack Compose. It grew into 
 
 ## Screenshots and demos
 
-The iOS demo follows the final crumb in a round. Collecting Brazil opens a fresh round with Canada as the next stop and 12 stamps in the lifetime total.
-
 | Android | iOS |
 | :---: | :---: |
-| <img src="docs/screenshots/android-crumb-trail.png" width="260" alt="Android Explore in dark mode with Italy stamped and Mexico as the next stop"> | <img src="docs/screenshots/ios-crumb-trail.png" width="260" alt="iOS Crumb trail with six lifetime stamps and Greece as the next stop"> |
+| <img src="docs/screenshots/android-crumb-trail.png" width="260" alt="Android Explore in dark mode with Italy stamped and Mexico as the next stop"> | <img src="docs/screenshots/ios-crumb-trail.png" width="260" alt="iOS Explore in light mode with Italy stamped and Mexico as the next stop"> |
 
-- Watch the [iOS Crumb trail demo](docs/demo/crumbtrail-ios-trail.mov).
+- Watch the [iOS demo](docs/demo/crumbtrail-ios-visited-countries.mp4) to see a crumb earn Italy’s stamp and appear in [Visited countries](docs/screenshots/ios-visited-countries.png).
+- Watch an [earlier iOS demo](docs/demo/crumbtrail-ios-trail.mov) to see Brazil complete a round and Canada become the next stop.
 - See the full-screen [All countries catalog](docs/screenshots/ios-all-countries.png) and [round rollover](docs/screenshots/ios-crumb-trail-rollover.png) on iOS.
 - See [country browsing](docs/demo/crumbtrail-android-cuisine-demo.mp4) and [one-tap saving](docs/demo/crumbtrail-android-saving.mp4) in earlier Android builds.
 - Browse the [screenshot gallery](docs/screenshots) for recipe details, saved dishes, and restaurant maps.
