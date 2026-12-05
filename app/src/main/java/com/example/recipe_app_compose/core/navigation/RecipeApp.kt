@@ -32,7 +32,7 @@ import com.example.recipe_app_compose.core.components.AppLoadingIndicator
 import com.example.recipe_app_compose.core.util.Resource
 import com.example.recipe_app_compose.features.categories.domain.repository.RecipeRepository
 import com.example.recipe_app_compose.features.categories.presentation.view.OriginRecipesScreen
-import com.example.recipe_app_compose.features.categories.presentation.view.AllCountriesScreen
+import com.example.recipe_app_compose.features.categories.presentation.view.CountriesScreen
 import com.example.recipe_app_compose.features.categories.presentation.view.FavoritesScreen
 import com.example.recipe_app_compose.features.categories.presentation.view.IngredientDetailScreen
 import com.example.recipe_app_compose.features.categories.presentation.view.IngredientScreen
@@ -111,16 +111,19 @@ fun RecipeApp(
                 bottomContentPadding = bottomContentPadding,
             )
         }
-        composable(route = CategoryScreen.AllCountries.route) {
-            AllCountriesScreen(
-                origins = origins,
-                exploredCountries = exploredCountries.orEmpty(),
-                onSelect = { origin ->
-                    navController.navigate(CategoryScreen.OriginRecipes.createRoute(origin)) { launchSingleTop = true }
-                },
-                onRetry = recipeViewModel::fetchOrigins,
-                topContentPadding = topContentPadding,
-            )
+        listOf(CategoryScreen.AllCountries, CategoryScreen.VisitedCountries).forEach { screen ->
+            composable(route = screen.route) {
+                CountriesScreen(
+                    origins = origins,
+                    exploredCountries = exploredCountries,
+                    visitedOnly = screen == CategoryScreen.VisitedCountries,
+                    onSelect = { origin ->
+                        navController.navigate(CategoryScreen.OriginRecipes.createRoute(origin)) { launchSingleTop = true }
+                    },
+                    onRetry = recipeViewModel::fetchOrigins,
+                    topContentPadding = topContentPadding,
+                )
+            }
         }
         composable(
             route = CategoryScreen.OriginRecipes.route,

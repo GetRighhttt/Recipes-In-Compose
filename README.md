@@ -20,6 +20,7 @@ The iOS demo follows the final crumb in a round. Collecting Brazil opens a fresh
 ## Features
 
 - Follow **Next stop** from Explore, or open the searchable **All countries** page. Open a crumb to earn that country’s stamp. Every six stamps completes a round and reveals the next set of countries.
+- Tap the book in the top-left corner of Explore to open **Visited countries** and revisit stamps from any round.
 - Use **Surprise me** to reveal a featured crumb, or search by dish name from the Search tab.
 - Read ingredients and cooking instructions, and open the original recipe or video.
 - Save recipes locally, remove individual dishes, or clear the collection after confirmation.

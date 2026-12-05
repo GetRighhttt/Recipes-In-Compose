@@ -77,6 +77,12 @@ private struct RecipeTabs: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .recipeNavigationBar()
                 .toolbar {
+                    ToolbarItem(placement: .navigationBarLeading) {
+                        NavigationLink(value: ExploreDestination.visitedCountries) {
+                            Label("Visited countries", systemImage: "book")
+                                .labelStyle(.iconOnly)
+                        }
+                    }
                     ToolbarItem(placement: .navigationBarTrailing) {
                         infoButton(for: .explore)
                     }
@@ -406,8 +412,8 @@ extension Color {
         dark: .secondarySystemBackground
     )
     static let recipeAccent = adaptiveColor(
-        light: UIColor(red: 0.60, green: 0.16, blue: 0.11, alpha: 1),
-        dark: UIColor(red: 1, green: 0.70, blue: 0.62, alpha: 1)
+        light: UIColor(red: 153.0 / 255, green: 41.0 / 255, blue: 28.0 / 255, alpha: 1),
+        dark: UIColor(red: 1, green: 179.0 / 255, blue: 158.0 / 255, alpha: 1)
     )
 
     private static func adaptiveColor(light: UIColor, dark: UIColor) -> Color {

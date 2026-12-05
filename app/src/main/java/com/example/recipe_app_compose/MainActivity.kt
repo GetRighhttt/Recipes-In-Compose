@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -33,6 +34,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Refresh
@@ -64,8 +66,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -158,6 +160,7 @@ class MainActivity : ComponentActivity() {
                         currentRoute == CategoryScreen.NearbyScreen.route
                     val scrollsBehindTopBar = when (currentRoute) {
                         CategoryScreen.AllCountries.route,
+                        CategoryScreen.VisitedCountries.route,
                         CategoryScreen.IngredientScreen.route,
                         CategoryScreen.NearbyScreen.route,
                         CategoryScreen.MapScreen.route -> false
@@ -173,6 +176,7 @@ class MainActivity : ComponentActivity() {
                     val originTitle = currentBackStackEntry?.arguments?.getString(CategoryScreen.OriginRecipes.ARGUMENT)
                     val screenTitle = originTitle ?: stringResource(when (currentRoute) {
                         CategoryScreen.AllCountries.route -> R.string.all_countries
+                        CategoryScreen.VisitedCountries.route -> R.string.visited_countries
                         CategoryScreen.OriginRecipes.route -> R.string.crumbs
                         CategoryScreen.RandomMealScreen.route -> R.string.featured_dish
                         CategoryScreen.IngredientScreen.route -> R.string.search
@@ -186,6 +190,7 @@ class MainActivity : ComponentActivity() {
                     })
                     val centerTopBar = isExplore || when (currentRoute) {
                         CategoryScreen.AllCountries.route,
+                        CategoryScreen.VisitedCountries.route,
                         CategoryScreen.OriginRecipes.route,
                         CategoryScreen.RandomMealScreen.route,
                         CategoryScreen.IngredientDetailScreen.route,
@@ -249,7 +254,17 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.fillMaxSize().then(scrollModifier),
                         topBar = {
                             val navigationIcon: @Composable () -> Unit = {
-                                if (!isPrimaryDestination) {
+                                if (isExplore) {
+                                    IconButton(onClick = {
+                                        navController.navigate(CategoryScreen.VisitedCountries.route) { launchSingleTop = true }
+                                    }) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Outlined.MenuBook,
+                                            contentDescription = stringResource(R.string.visited_countries),
+                                            tint = MaterialTheme.colorScheme.primary,
+                                        )
+                                    }
+                                } else if (!isPrimaryDestination) {
                                     IconButton(onClick = { navController.popBackStack() }) {
                                         Icon(
                                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -368,8 +383,10 @@ private fun RecipeBottomBar(
     onSelect: (String) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val indicatorColor = colors.inverseSurface.copy(alpha = 0.12f)
-        .compositeOver(colors.surfaceContainerLowest)
+    val dark = colors.surface.luminance() < 0.5f
+    val barSurface = if (dark) colors.surfaceContainerLow else colors.surface
+    val barRim = if (dark) colors.onSurface.copy(alpha = 0.14f)
+        else colors.surfaceContainerLowest.copy(alpha = 0.75f)
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -381,7 +398,8 @@ private fun RecipeBottomBar(
                 bottom = AppSpacing.ExtraSmall,
             ),
         shape = RoundedCornerShape(50),
-        color = colors.surfaceContainerLowest.copy(alpha = CHROME_CONTAINER_ALPHA),
+        color = barSurface.copy(alpha = 0.88f),
+        border = BorderStroke(1.dp, barRim),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().selectableGroup()
@@ -393,6 +411,13 @@ private fun RecipeBottomBar(
                 val interactionSource = remember { MutableInteractionSource() }
                 val pressed by interactionSource.collectIsPressedAsState()
                 val focused by interactionSource.collectIsFocusedAsState()
+                val plateOpacity = when {
+                    selected && (pressed || focused) -> if (dark) 0.14f else 0.10f
+                    pressed || focused -> 0.18f
+                    selected -> if (dark) 0.12f else 0.08f
+                    else -> 0f
+                }
+                val foreground = if (selected) colors.primary else colors.onSurface
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -403,24 +428,21 @@ private fun RecipeBottomBar(
                             interactionSource = interactionSource,
                             indication = null,
                             onClick = { onSelect(route) },
-                        ),
+                        )
+                        .padding(horizontal = 2.dp)
+                        .background(colors.onSurface.copy(alpha = plateOpacity), CircleShape),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(1.dp, Alignment.CenterVertically),
                 ) {
-                    val iconModifier = Modifier.size(width = 52.dp, height = 30.dp)
                     Box(
-                        modifier = if (selected || pressed || focused) {
-                            iconModifier.background(indicatorColor, CircleShape)
-                        } else {
-                            iconModifier
-                        },
+                        modifier = Modifier.size(width = 52.dp, height = 30.dp),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
                             contentDescription = null,
                             modifier = Modifier.size(24.dp),
-                            tint = if (selected) colors.primary else colors.onSurface,
+                            tint = foreground,
                         )
                     }
                     Text(
@@ -429,7 +451,7 @@ private fun RecipeBottomBar(
                             fontSize = 10.sp,
                             lineHeight = 13.sp,
                         ),
-                        color = if (selected) colors.primary else colors.onSurfaceVariant,
+                        color = foreground,
                     )
                 }
             }

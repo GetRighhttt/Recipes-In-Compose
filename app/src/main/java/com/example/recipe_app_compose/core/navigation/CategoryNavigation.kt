@@ -13,6 +13,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 sealed class CategoryScreen(val route: String) {
     data object RecipeScreen : CategoryScreen("recipe_screen")
     data object AllCountries : CategoryScreen("all_countries")
+    data object VisitedCountries : CategoryScreen("visited_countries")
     data object OriginRecipes : CategoryScreen("origin_recipes/{origin}") {
         const val ARGUMENT = "origin"
         fun createRoute(origin: String) = "origin_recipes/${Uri.encode(origin)}"

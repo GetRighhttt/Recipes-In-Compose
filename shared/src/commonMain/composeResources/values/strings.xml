@@ -35,6 +35,7 @@
     <string name="cuisines_explored">%1$d cuisines explored</string>
     <string name="cuisine_explored">Explored</string>
     <string name="all_crumbs">All countries</string>
+    <string name="no_visited_countries">Open a crumb on your trail to collect your first country stamp.</string>
     <string name="browse_crumbs_from">Explore by country</string>
     <string name="recipe_inspiration">A crumb to follow</string>
     <string name="surprise_me">Surprise me</string>

@@ -6,12 +6,13 @@ import UIKit
 enum ExploreDestination: Hashable {
     case featured
     case countries
+    case visitedCountries
     case country(String)
     case crumb(id: String, country: String)
 }
 
 private enum ExploreType {
-    static let headline = Font.custom("Inter-SemiBold", size: 24, relativeTo: .title)
+    static let headline = Font.custom("Inter-SemiBold", size: 28, relativeTo: .title)
     static let section = Font.custom("Inter-SemiBold", size: 19, relativeTo: .title3)
     static let body = Font.custom("Inter-Regular", size: 13, relativeTo: .subheadline)
     static let label = Font.custom("Inter-SemiBold", size: 13, relativeTo: .subheadline)
@@ -63,7 +64,11 @@ struct ExploreView: View {
             case .featured:
                 if let meal = model.featured.value { FeaturedDishView(initialMeal: meal) }
             case .countries:
-                AllCountriesView(origins: model.origins, roundStamps: Set(roundStamps), onRetry: model.services.retryOrigins)
+                CountriesView(countries: model.origins.value, loading: model.origins.loading,
+                              stamped: Set(roundStamps), onRetry: model.services.retryOrigins)
+            case .visitedCountries:
+                CountriesView(countries: Array(collected.reversed()), loading: model.trailStamps == nil,
+                              stamped: Set(collected), visitedOnly: true)
             case .country(let country):
                 OriginRecipesView(origin: country)
             case .crumb(let id, let country):
@@ -339,27 +344,37 @@ private struct CrumbPressStyle: ButtonStyle {
     }
 }
 
-private struct AllCountriesView: View {
+private struct CountriesView: View {
     @State private var query = ""
-    let origins: RecipeModel.LoadState<[String]>
-    let roundStamps: Set<String>
-    let onRetry: () -> Void
+    let countries: [String]
+    let loading: Bool
+    let stamped: Set<String>
+    var visitedOnly = false
+    var onRetry: (() -> Void)?
+
+    private var title: LocalizedStringKey { visitedOnly ? "Visited countries" : "All countries" }
 
     var body: some View {
         let search = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        let matches = search.isEmpty ? origins.value : origins.value.filter { $0.localizedCaseInsensitiveContains(search) }
+        let matches = search.isEmpty ? countries : countries.filter { $0.localizedCaseInsensitiveContains(search) }
 
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 8) {
-                if origins.loading {
+                if loading {
                     LoadingDots(label: "Loading countries", showsLabel: true)
-                } else if origins.value.isEmpty {
-                    RetryView(message: "Couldn’t load countries.", retry: onRetry)
+                } else if countries.isEmpty {
+                    if let onRetry {
+                        RetryView(message: "Couldn’t load countries.", retry: onRetry)
+                    } else {
+                        Text("Open a crumb on your trail to collect your first country stamp.")
+                            .font(ExploreType.body)
+                            .foregroundStyle(.secondary)
+                    }
                 } else if matches.isEmpty {
                     Text("No countries match your search.").font(ExploreType.body).foregroundStyle(.secondary)
                 }
                 ForEach(matches, id: \.self) { country in
-                    let explored = roundStamps.contains(country)
+                    let explored = stamped.contains(country)
                     NavigationLink(value: ExploreDestination.country(country)) {
                         HStack(spacing: 8) {
                             Text(country).font(ExploreType.body)
@@ -392,7 +407,7 @@ private struct AllCountriesView: View {
         .background(Color.recipeBackground)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "Search by country")
-        .navigationTitle("All countries")
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .recipeNavigationBar()
         .toolbar(.hidden, for: .tabBar)

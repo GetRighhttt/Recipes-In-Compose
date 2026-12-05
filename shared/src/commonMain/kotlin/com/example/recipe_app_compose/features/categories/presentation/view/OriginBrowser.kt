@@ -33,6 +33,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -58,6 +61,7 @@ import com.example.recipe_app_compose.shared.generated.resources.browse_crumbs_f
 import com.example.recipe_app_compose.shared.generated.resources.crumbs_unavailable
 import com.example.recipe_app_compose.shared.generated.resources.metadata_public
 import com.example.recipe_app_compose.shared.generated.resources.no_crumbs_found
+import com.example.recipe_app_compose.shared.generated.resources.no_visited_countries
 import com.example.recipe_app_compose.shared.generated.resources.search_crumbs_by_country
 import com.example.recipe_app_compose.shared.generated.resources.try_again
 import com.example.recipe_app_compose.ui.theme.AppSpacing
@@ -135,8 +139,9 @@ internal fun OriginBrowser(
                                     if (explored) stateDescription = exploredLabel
                                 },
                                 shape = RoundedCornerShape(14.dp),
-                                color = if (explored) colors.primaryContainer else colors.surfaceContainerLow,
-                                contentColor = if (explored) colors.onPrimaryContainer else colors.onSurface,
+                                color = if (explored) colors.primary.copy(alpha = 0.15f).compositeOver(colors.background)
+                                    else colors.surfaceContainerLow,
+                                contentColor = colors.onSurface,
                             ) {
                                 Box(Modifier.heightIn(min = 76.dp)) {
                                     Column(
@@ -171,7 +176,8 @@ internal fun OriginBrowser(
                                         ) {
                                             Icon(
                                                 painterResource(Res.drawable.action_check), null,
-                                                Modifier.size(11.dp), tint = colors.onPrimary,
+                                                Modifier.size(11.dp),
+                                                tint = if (colors.background.luminance() < 0.5f) Color.Black else Color.White,
                                             )
                                         }
                                     }
@@ -189,9 +195,10 @@ internal fun OriginBrowser(
 
 /** Searchable country catalog shown as a regular navigation destination. */
 @Composable
-fun AllCountriesScreen(
+fun CountriesScreen(
     origins: Resource<List<String>>,
-    exploredCountries: List<String>,
+    exploredCountries: List<String>?,
+    visitedOnly: Boolean,
     onSelect: (String) -> Unit,
     onRetry: () -> Unit,
     topContentPadding: Dp,
@@ -199,11 +206,13 @@ fun AllCountriesScreen(
     var query by rememberSaveable { mutableStateOf("") }
     val focusManager = LocalFocusManager.current
     val exploredLabel = stringResource(Res.string.cuisine_explored)
-    val countries = origins.data.orEmpty()
+    val collected = exploredCountries.orEmpty()
+    val countries = if (visitedOnly) collected.asReversed() else origins.data.orEmpty()
+    val loading = if (visitedOnly) exploredCountries == null else origins is Resource.Loading
     val search = query.trim()
     val matches = countries.filter { it.contains(search, ignoreCase = true) }
-    val roundSize = exploredCountries.size % CuisineTrail.STAMPS_PER_ROUND
-    val roundStamps = exploredCountries.takeLast(roundSize).toSet()
+    val roundSize = collected.size % CuisineTrail.STAMPS_PER_ROUND
+    val roundStamps = collected.takeLast(roundSize).toSet()
 
     MaterialTheme(typography = exploreTypography()) {
         Box(
@@ -218,7 +227,8 @@ fun AllCountriesScreen(
                 verticalArrangement = Arrangement.spacedBy(AppSpacing.Small),
             ) {
                 when {
-                    origins is Resource.Loading -> AppLoadingIndicator()
+                    loading -> AppLoadingIndicator()
+                    visitedOnly && countries.isEmpty() -> Text(stringResource(Res.string.no_visited_countries))
                     countries.isEmpty() -> {
                         Text(stringResource(Res.string.crumbs_unavailable))
                         TextButton(onClick = onRetry) { Text(stringResource(Res.string.try_again)) }
@@ -236,7 +246,7 @@ fun AllCountriesScreen(
                             verticalArrangement = Arrangement.spacedBy(AppSpacing.Small),
                         ) {
                             items(matches, key = { it }) { country ->
-                                val explored = country in roundStamps
+                                val explored = visitedOnly || country in roundStamps
                                 val colors = MaterialTheme.colorScheme
                                 Surface(
                                     onClick = {
@@ -247,8 +257,9 @@ fun AllCountriesScreen(
                                         if (explored) stateDescription = exploredLabel
                                     },
                                     shape = RoundedCornerShape(14.dp),
-                                    color = if (explored) colors.primaryContainer else colors.surfaceContainerLow,
-                                    contentColor = if (explored) colors.onPrimaryContainer else colors.onSurface,
+                                    color = if (explored) colors.primary.copy(alpha = 0.15f).compositeOver(colors.background)
+                                        else colors.surfaceContainerLow,
+                                    contentColor = colors.onSurface,
                                 ) {
                                     Row(
                                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -259,7 +270,10 @@ fun AllCountriesScreen(
                                         if (explored) {
                                             Icon(painterResource(Res.drawable.action_check), null, Modifier.size(16.dp), tint = colors.primary)
                                         }
-                                        Icon(painterResource(Res.drawable.action_chevron_forward), null, Modifier.size(16.dp))
+                                        Icon(
+                                            painterResource(Res.drawable.action_chevron_forward), null,
+                                            Modifier.size(16.dp), tint = colors.onSurfaceVariant,
+                                        )
                                     }
                                 }
                             }
