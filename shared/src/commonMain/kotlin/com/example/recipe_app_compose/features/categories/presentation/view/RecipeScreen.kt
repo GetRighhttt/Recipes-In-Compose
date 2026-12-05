@@ -1,5 +1,6 @@
 package com.example.recipe_app_compose.features.categories.presentation.view
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -48,8 +49,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -107,6 +110,18 @@ fun RecipeScreen(
     topContentPadding: Dp = 0.dp,
     bottomContentPadding: Dp = 0.dp,
 ) {
+    var initialLoadComplete by rememberSaveable { mutableStateOf(false) }
+    val contentAlpha by animateFloatAsState(
+        targetValue = if (initialLoadComplete) 1f else 0f,
+        animationSpec = tween(180),
+        label = "Explore entrance",
+    )
+    LaunchedEffect(Unit) {
+        if (!initialLoadComplete) {
+            delay(1_200)
+            initialLoadComplete = true
+        }
+    }
     val catalog = origins.data.orEmpty()
     val collected = exploredCountries.orEmpty()
     val goal = CuisineTrail.STAMPS_PER_ROUND
@@ -142,7 +157,10 @@ fun RecipeScreen(
     MaterialTheme(typography = exploreTypography()) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
-                modifier = Modifier.widthIn(max = AppSizes.MaximumReadableWidth).fillMaxWidth(),
+                modifier = Modifier.widthIn(max = AppSizes.MaximumReadableWidth).fillMaxWidth()
+                    .graphicsLayer { alpha = contentAlpha }
+                    .then(if (!initialLoadComplete) Modifier.clearAndSetSemantics {} else Modifier),
+                userScrollEnabled = initialLoadComplete,
                 contentPadding = PaddingValues(
                     start = 16.dp,
                     top = topContentPadding + 12.dp,
@@ -169,6 +187,20 @@ fun RecipeScreen(
                     }
                 }
                 item { FeaturedSection(featuredMealState, onFeaturedDish, onRefreshFeatured) }
+            }
+            if (contentAlpha < 1f) {
+                Box(
+                    Modifier.fillMaxSize().graphicsLayer { alpha = 1f - contentAlpha }
+                        .background(MaterialTheme.colorScheme.background)
+                        .pointerInput(Unit) {
+                            awaitPointerEventScope {
+                                while (true) awaitPointerEvent().changes.forEach { it.consume() }
+                            }
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AppLoadingIndicator(size = 44.dp)
+                }
             }
         }
     }

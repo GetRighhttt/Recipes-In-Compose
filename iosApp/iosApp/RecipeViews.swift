@@ -27,6 +27,7 @@ struct ExploreView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var seenRounds: Int?
     @State private var trailOpacity = 1.0
+    @State private var initialLoadComplete = false
     @Binding var path: [ExploreDestination]
 
     private var collected: [String] { model.exploredCountries }
@@ -58,7 +59,28 @@ struct ExploreView: View {
             .padding(.bottom, 24)
             .frame(maxWidth: .infinity)
         }
+        .opacity(initialLoadComplete ? 1 : 0)
+        .allowsHitTesting(initialLoadComplete)
+        .accessibilityHidden(!initialLoadComplete)
+        .overlay {
+            if !initialLoadComplete {
+                CrumbLoadingIndicator(label: "Loading Crumbtrail", size: 44)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(Color.recipeBackground)
+            }
+        }
         .background(Color.recipeBackground)
+        .task {
+            guard !initialLoadComplete else { return }
+            do {
+                try await Task.sleep(for: .milliseconds(1_200))
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
+                    initialLoadComplete = true
+                }
+            } catch {
+                return
+            }
+        }
         .navigationDestination(for: ExploreDestination.self) { destination in
             switch destination {
             case .featured:
