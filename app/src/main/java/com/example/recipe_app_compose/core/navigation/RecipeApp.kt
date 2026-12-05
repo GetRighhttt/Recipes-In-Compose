@@ -165,7 +165,7 @@ fun RecipeApp(
                         ingredient = meal,
                         topContentPadding = topContentPadding,
                         trailAction = if (origin in exploredCountries.orEmpty()) {
-                            { TrailStampBanner(origin) { navController.popBackStack(CategoryScreen.RecipeScreen.route, false) } }
+                            { TrailStampBanner(origin) }
                         } else null,
                     )
                 } else {
@@ -221,7 +221,7 @@ fun RecipeApp(
                 viewModel = recipeViewModel,
                 topContentPadding = topContentPadding,
                 trailAction = if (country != null && country in exploredCountries.orEmpty()) {
-                    { TrailStampBanner(country) { navController.popBackStack(CategoryScreen.RecipeScreen.route, false) } }
+                    { TrailStampBanner(country) }
                 } else null,
             )
         }

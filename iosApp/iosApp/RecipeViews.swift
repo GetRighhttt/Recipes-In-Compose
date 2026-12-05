@@ -72,7 +72,7 @@ struct ExploreView: View {
             case .country(let country):
                 OriginRecipesView(origin: country)
             case .crumb(let id, let country):
-                OriginRecipeView(mealId: id, origin: country, onBackToTrail: { path.removeAll() })
+                OriginRecipeView(mealId: id, origin: country)
             }
         }
         .task(id: path.isEmpty ? model.trailStamps?.count : nil) { await advanceRound() }
@@ -493,12 +493,11 @@ private struct OriginRecipeView: View {
     @State private var attempt = 0
     let mealId: String
     let origin: String
-    let onBackToTrail: () -> Void
 
     var body: some View {
         Group {
             if let meal = result.value {
-                DishDetailsView(meal: meal, trailCountry: origin, onBackToTrail: onBackToTrail)
+                DishDetailsView(meal: meal, trailCountry: origin)
             } else {
                 Group {
                     if result.loading {
@@ -652,7 +651,6 @@ private struct SavedDishDestination: Hashable {
 
 private struct FeaturedDishView: View {
     @EnvironmentObject private var model: RecipeModel
-    @Environment(\.dismiss) private var dismiss
     let initialMeal: MealDetails
 
     var body: some View {
@@ -663,8 +661,7 @@ private struct FeaturedDishView: View {
             onRefresh: model.services.refreshFeatured,
             refreshing: model.featured.loading,
             refreshError: model.featured.error,
-            trailCountry: country,
-            onBackToTrail: { dismiss() }
+            trailCountry: country
         )
         .task(id: country) {
             if let country { model.services.stampCountry(country: country) }
@@ -686,7 +683,6 @@ private struct DishDetailsView: View {
     var refreshing = false
     var refreshError: String? = nil
     var trailCountry: String? = nil
-    var onBackToTrail: (() -> Void)? = nil
 
     private let cardShape = RoundedRectangle(cornerRadius: 18)
 
@@ -703,25 +699,17 @@ private struct DishDetailsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                if let trailCountry, let onBackToTrail, model.exploredCountries.contains(trailCountry) {
-                    Button(action: onBackToTrail) {
-                        HStack(spacing: 10) {
-                            Image(systemName: "checkmark").accessibilityHidden(true)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("\(trailCountry) stamp collected").font(ExploreType.label)
-                                Text("Back to trail").font(ExploreType.small)
-                            }
+                if let trailCountry, model.exploredCountries.contains(trailCountry) {
+                    HStack(spacing: 10) {
+                        Image(systemName: "checkmark").accessibilityHidden(true)
+                        Text("\(trailCountry) stamp collected")
+                            .font(ExploreType.label)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            Image(systemName: "chevron.forward").font(.footnote).accessibilityHidden(true)
-                        }
-                        .multilineTextAlignment(.leading)
-                        .foregroundStyle(Color.recipeAccent)
-                        .padding(12)
-                        .frame(minHeight: 44)
-                        .background(Color.recipeAccent.opacity(0.15), in: RoundedRectangle(cornerRadius: 14))
-                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .multilineTextAlignment(.leading)
+                    .foregroundStyle(Color.recipeAccent)
+                    .padding(12)
+                    .background(Color.recipeAccent.opacity(0.15), in: RoundedRectangle(cornerRadius: 14))
                     .padding(.bottom, 12)
                 }
                 photoAndCaption

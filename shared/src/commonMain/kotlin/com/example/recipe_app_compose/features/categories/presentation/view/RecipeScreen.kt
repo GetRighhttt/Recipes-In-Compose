@@ -61,7 +61,6 @@ import com.example.recipe_app_compose.shared.generated.resources.Res
 import com.example.recipe_app_compose.shared.generated.resources.action_check
 import com.example.recipe_app_compose.shared.generated.resources.action_chevron_forward
 import com.example.recipe_app_compose.shared.generated.resources.action_refresh
-import com.example.recipe_app_compose.shared.generated.resources.back_to_trail
 import com.example.recipe_app_compose.shared.generated.resources.cuisine_trail
 import com.example.recipe_app_compose.shared.generated.resources.cuisine_trail_catalog_complete
 import com.example.recipe_app_compose.shared.generated.resources.cuisine_trail_complete
@@ -169,11 +168,10 @@ fun RecipeScreen(
 }
 
 @Composable
-fun TrailStampBanner(country: String, onBack: () -> Unit) {
+fun TrailStampBanner(country: String) {
     val colors = MaterialTheme.colorScheme
     val typography = exploreTypography()
     Surface(
-        onClick = onBack,
         modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
         shape = RoundedCornerShape(14.dp),
         color = colors.primaryContainer,
@@ -185,11 +183,11 @@ fun TrailStampBanner(country: String, onBack: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Icon(painterResource(Res.drawable.action_check), null, Modifier.size(20.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.cuisine_trail_stamp_collected, country), style = typography.labelLarge)
-                Text(stringResource(Res.string.back_to_trail), style = typography.bodySmall)
-            }
-            Icon(painterResource(Res.drawable.action_chevron_forward), null, Modifier.size(16.dp))
+            Text(
+                stringResource(Res.string.cuisine_trail_stamp_collected, country),
+                modifier = Modifier.weight(1f),
+                style = typography.labelLarge,
+            )
         }
     }
 }
