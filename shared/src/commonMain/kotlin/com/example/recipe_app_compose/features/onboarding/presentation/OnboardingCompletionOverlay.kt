@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
+import androidx.compose.foundation.Image
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,7 +30,7 @@ import com.example.recipe_app_compose.core.animation.animateWithFrameTime
 import com.example.recipe_app_compose.shared.generated.resources.Res
 import com.example.recipe_app_compose.shared.generated.resources.onboarding_completion_description
 import com.example.recipe_app_compose.shared.generated.resources.onboarding_completion_title
-import com.example.recipe_app_compose.shared.generated.resources.onboarding_discover
+import com.example.recipe_app_compose.shared.generated.resources.crumb_mark
 import com.example.recipe_app_compose.ui.theme.AppSpacing
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.painterResource
@@ -90,13 +90,12 @@ fun OnboardingCompletionOverlay(
                 ) {
                     Surface(
                         shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
                         modifier = Modifier.size(AppSpacing.ExtraLarge * 3),
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                painter = painterResource(Res.drawable.onboarding_discover),
+                            Image(
+                                painter = painterResource(Res.drawable.crumb_mark),
                                 contentDescription = null,
                                 modifier = Modifier.size(AppSpacing.ExtraLarge * 2),
                             )

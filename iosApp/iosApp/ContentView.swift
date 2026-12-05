@@ -22,7 +22,6 @@ struct ContentView: View {
                 BrandScreen(
                     title: appDisplayName,
                     subtitle: nil,
-                    icon: "fork.knife",
                     showsProgress: true
                 )
                 .task { await model.start(reduceMotion: reduceMotion) }
@@ -35,8 +34,7 @@ struct ContentView: View {
             case .welcome:
                 BrandScreen(
                     title: "You’re all set.",
-                    subtitle: "Let’s find something worth cooking.",
-                    icon: "checkmark"
+                    subtitle: "Let’s find something worth cooking."
                 )
                 .task { await model.finishWelcome(reduceMotion: reduceMotion) }
             case .ready:
@@ -149,7 +147,6 @@ private struct RecipeTabs: View {
 private struct BrandScreen: View {
     let title: String
     let subtitle: String?
-    let icon: String
     var showsProgress = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var entered = false
@@ -157,20 +154,20 @@ private struct BrandScreen: View {
     var body: some View {
         let visible = !showsProgress || reduceMotion || entered
         VStack(spacing: showsProgress ? 8 : 16) {
-            Image(systemName: icon)
-                .font(.largeTitle.weight(.semibold))
-                .foregroundStyle(Color.recipeAccent)
-                .frame(width: showsProgress ? 72 : 92, height: showsProgress ? 72 : 92)
-                .background(Color.recipeCard, in: Circle())
-                .accessibilityHidden(true)
+            Group {
+                if showsProgress {
+                    CrumbLoadingIndicator(label: "Loading Crumbtrail", size: 44)
+                } else {
+                    Image("CrumbMark").resizable().scaledToFit()
+                        .frame(width: 48, height: 48)
+                        .accessibilityHidden(true)
+                }
+            }
+            .frame(width: 72, height: 72)
+            .background(Color.recipeCard, in: Circle())
             Text(title)
                 .font(showsProgress ? .title.bold() : .largeTitle.bold())
                 .accessibilityAddTraits(.isHeader)
-            if showsProgress {
-                LoadingDots(label: "Loading Crumbtrail", dotSize: 5)
-                    .frame(height: 24)
-                    .padding(.top, 8)
-            }
             if let subtitle {
                 Text(subtitle).foregroundStyle(.secondary)
             }
@@ -189,113 +186,251 @@ private struct BrandScreen: View {
 
 private struct OnboardingView: View {
     let onFinish: () -> Void
-    @State private var page = 0
+    @State private var page = Page.discover
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private struct Page {
-        let section: String
-        let title: String
-        let description: String
-        let icon: String
+    private enum Page: Int, CaseIterable {
+        case discover, collect, save
+
+        var copy: (eyebrow: LocalizedStringKey, title: LocalizedStringKey,
+                   description: LocalizedStringKey, tip: LocalizedStringKey, icon: String) {
+            switch self {
+            case .discover:
+                ("A taste of somewhere new", "Follow the crumbs. Find your next favorite.",
+                 "Pick a country and open a recipe to start your trail.",
+                 "Feeling spontaneous? Try Surprise me.", "shuffle")
+            case .collect:
+                ("One recipe. One new stamp.", "A small discovery. A stamp to keep.",
+                 "Open a crumb to collect its country stamp. Every six stamps starts a fresh round.",
+                 "Revisit every stamp in Visited countries.", "book")
+            case .save:
+                ("Good finds are worth keeping", "Save a little inspiration for later.",
+                 "Tap the heart on a recipe to keep it in Saved.",
+                 "Going out instead? Find a bite in Nearby.", "mappin")
+            }
+        }
     }
 
-    private let pages = [
-        Page(section: "Discover", title: "Follow the crumbs",
-             description: "Explore cuisines, search by dish name, and open complete recipes whenever inspiration strikes.",
-             icon: "fork.knife"),
-        Page(section: "Save", title: "Keep your favorite crumbs",
-             description: "Build a personal collection of favorites so your best discoveries are always easy to find.",
-             icon: "heart.fill"),
-        Page(section: "Explore nearby", title: "Turn appetite into a destination",
-             description: "Find shops near you, inspect their location, and open driving directions when you are ready to go.",
-             icon: "map.fill")
-    ]
-
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 0) {
             HStack {
+                Image("CrumbMark").resizable().scaledToFit()
+                    .frame(width: 22, height: 22).accessibilityHidden(true)
+                Text(appDisplayName).font(.custom("Inter-SemiBold", size: 19, relativeTo: .title3))
                 Spacer()
-                Button("Skip", action: onFinish)
+                if page != .save {
+                    Button("Skip", action: onFinish)
+                        .frame(minWidth: 44, minHeight: 44)
+                }
             }
             .padding(.horizontal, 24)
+            .frame(minHeight: 56)
 
             TabView(selection: $page) {
-                ForEach(pages.indices, id: \.self) { index in
-                    Slide(page: pages[index], active: index == page)
-                        .tag(index)
+                ForEach(Page.allCases, id: \.self) { item in
+                    Slide(page: item).tag(item)
                 }
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
 
-            HStack(spacing: 8) {
-                ForEach(pages.indices, id: \.self) { index in
-                    Capsule()
-                        .fill(index == page ? Color.recipeAccent : Color.secondary.opacity(0.3))
-                        .frame(width: index == page ? 22 : 8, height: 8)
+            HStack {
+                Button("Back") {
+                    if let previous = Page(rawValue: page.rawValue - 1) { show(previous) }
                 }
+                .frame(minWidth: 44, minHeight: 44)
+                .disabled(page == .discover)
+                .opacity(page == .discover ? 0 : 1)
+                .accessibilityHidden(page == .discover)
+                Spacer(minLength: 0)
+                HStack(spacing: 0) {
+                    ForEach(Page.allCases, id: \.self) { item in
+                        Button { show(item) } label: {
+                            Capsule()
+                                .fill(item == page ? Color.recipeAccent : Color.secondary.opacity(0.3))
+                                .frame(width: item == page ? 22 : 7, height: 7)
+                                .frame(width: 44, height: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Page \(item.rawValue + 1) of \(Page.allCases.count)")
+                        .accessibilityAddTraits(item == page ? .isSelected : [])
+                    }
+                }
+                Spacer(minLength: 0)
+                Text("\(page.rawValue + 1) / \(Page.allCases.count)")
+                    .font(.footnote).foregroundStyle(.secondary).accessibilityHidden(true)
             }
-            .accessibilityLabel("Page \(page + 1) of \(pages.count)")
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.24), value: page)
+            .padding(.horizontal, 24)
 
             Button {
-                if page == pages.count - 1 {
-                    onFinish()
-                } else {
-                    withAnimation(reduceMotion ? nil : .easeInOut) { page += 1 }
-                }
+                if let next = Page(rawValue: page.rawValue + 1) { show(next) }
+                else { onFinish() }
             } label: {
-                Text(page == pages.count - 1 ? "Get started" : "Next")
-                    .frame(maxWidth: 460)
+                HStack(spacing: 8) {
+                    Text(page == .save ? "Start exploring" : "Next")
+                    Image(systemName: "arrow.right").accessibilityHidden(true)
+                }
+                .font(.body.weight(.semibold))
+                .frame(maxWidth: .infinity, minHeight: 52)
+                .background(Color.recipeAccent, in: RoundedRectangle(cornerRadius: 14))
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+            .buttonStyle(.plain)
+            .foregroundStyle(buttonInk)
             .padding(.horizontal, 24)
             .padding(.bottom, 12)
         }
+        .frame(maxWidth: 480)
+        .frame(maxWidth: .infinity)
+    }
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    private var buttonInk: Color {
+        colorScheme == .dark ? Color(red: 0.32, green: 0.10, blue: 0.07) : .white
+    }
+
+    private func show(_ item: Page) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.24)) { page = item }
     }
 
     private struct Slide: View {
         let page: Page
-        let active: Bool
+        @Environment(\.colorScheme) private var colorScheme
 
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
-        @State private var revealed = false
+        private let countries = ["Italy", "Mexico", "Japan", "France", "India", "Greece"]
+        private let flags = ["🇮🇹", "🇲🇽", "🇯🇵"]
+        private let card = RoundedRectangle(cornerRadius: 20)
+        private var paper: Color {
+            colorScheme == .dark ? Color(red: 0.26, green: 0.20, blue: 0.13)
+                : Color(red: 0.95, green: 0.87, blue: 0.71)
+        }
 
         var body: some View {
-            let visible = revealed || reduceMotion
+            let copy = page.copy
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    Image(systemName: page.icon)
-                        .font(.system(size: 56, weight: .semibold))
-                        .foregroundStyle(Color.recipeAccent)
-                        .frame(maxWidth: .infinity, minHeight: 150)
-                        .background(Color.recipeCard, in: RoundedRectangle(cornerRadius: 28))
-                        .accessibilityHidden(true)
-                        .opacity(visible ? 1 : 0.82)
-                        .scaleEffect(visible ? 1 : 0.96)
-                        .animation(active && !reduceMotion ? .easeInOut(duration: 0.32) : nil, value: visible)
-
-                    VStack(alignment: .leading, spacing: 20) {
-                        Text(page.section)
-                            .textCase(.uppercase)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(Color.recipeAccent)
-                        Text(page.title)
-                            .font(.largeTitle.bold())
-                            .accessibilityAddTraits(.isHeader)
-                        Text(page.description)
-                            .font(.body)
-                            .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(copy.eyebrow)
+                        .font(.caption.weight(.semibold))
+                        .tracking(1.2).textCase(.uppercase).foregroundStyle(Color.recipeAccent)
+                    Text(copy.title)
+                        .font(.custom("Inter-SemiBold", size: 30, relativeTo: .largeTitle))
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.top, 6)
+                    Text(copy.description)
+                        .font(.custom("Inter-Regular", size: 15, relativeTo: .body))
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 10)
+                    Group {
+                        switch page {
+                        case .discover: passport
+                        case .collect: stampSheet
+                        case .save: recipeCard
+                        }
                     }
-                    .opacity(visible ? 1 : 0.80)
-                    .offset(y: visible ? 0 : 8)
-                    .animation(active && !reduceMotion ? .easeOut(duration: 0.26).delay(0.09) : nil, value: visible)
+                    .frame(maxWidth: .infinity, minHeight: 242)
+                    .padding(.top, 22)
+                    Label { Text(copy.tip) } icon: {
+                        Image(systemName: copy.icon).foregroundStyle(Color.recipeAccent)
+                    }
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(.top, 16)
                 }
-                .frame(maxWidth: 540)
-                .padding(24)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 12)
             }
-            .task(id: active) { revealed = active }
+        }
+
+        private var passport: some View {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text("Your flavor passport").textCase(.uppercase).tracking(1)
+                    Spacer()
+                    Image(systemName: "globe").accessibilityHidden(true)
+                }
+                .font(.caption.weight(.semibold))
+                HStack(spacing: 8) {
+                    ForEach(flags.indices, id: \.self) { index in
+                        VStack(spacing: 5) {
+                            Text(flags[index]).font(.title2).accessibilityHidden(true)
+                            Text(LocalizedStringKey(countries[index])).font(.caption.weight(.semibold))
+                        }
+                        .padding(.vertical, 12)
+                        .frame(maxWidth: .infinity)
+                        .background(index == 0 ? Color.recipeCard : .clear, in: shapeForPassport)
+                        .overlay { shapeForPassport.strokeBorder(.primary.opacity(0.3)) }
+                        .rotationEffect(.degrees([-7.0, 3.0, 8.0][index]))
+                    }
+                }
+                .padding(.vertical, 8)
+                Divider()
+                Text("Italy, Mexico, and Japan").font(.caption)
+            }
+            .padding(12)
+            .overlay { RoundedRectangle(cornerRadius: 13).strokeBorder(.primary.opacity(0.15)) }
+            .padding(10)
+            .background(paper, in: card)
+        }
+
+        private var shapeForPassport: RoundedRectangle { RoundedRectangle(cornerRadius: 22) }
+
+        private var stampSheet: some View {
+            VStack(spacing: 10) {
+                HStack {
+                    Text("The Crumb trail").font(.headline)
+                    Spacer()
+                    Text("1 of 6 stamps").font(.caption).foregroundStyle(.secondary)
+                }
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 9), count: 3), spacing: 10) {
+                    ForEach(countries.indices, id: \.self) { index in
+                        VStack(spacing: 4) {
+                            if index == 0 { Text(flags[0]).font(.title3).accessibilityHidden(true) }
+                            else { Image(systemName: "plus").accessibilityHidden(true).font(.footnote) }
+                            Text(LocalizedStringKey(countries[index])).font(.caption)
+                        }
+                        .multilineTextAlignment(.center)
+                        .padding(.vertical, 7)
+                        .frame(maxWidth: .infinity, minHeight: 54)
+                        .foregroundStyle(index == 0 ? Color.recipeAccent : Color.secondary)
+                        .background(index == 0 ? Color.recipeAccent.opacity(0.12) : .clear, in: Capsule())
+                        .overlay {
+                            Capsule().strokeBorder(index == 0 ? Color.recipeAccent : Color.secondary.opacity(0.4),
+                                style: StrokeStyle(lineWidth: 1, dash: index == 0 ? [] : [3, 3]))
+                        }
+                    }
+                }
+                Divider()
+                Label("Italy stamp collected", systemImage: "checkmark")
+                    .font(.footnote.weight(.semibold)).foregroundStyle(Color.recipeAccent)
+            }
+            .padding(14)
+            .background(Color.recipeCard, in: card)
+            .overlay { card.strokeBorder(.secondary.opacity(0.25)) }
+        }
+
+        private var recipeCard: some View {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack {
+                    Text("A keeper from Italy").textCase(.uppercase).tracking(1).font(.caption.weight(.semibold))
+                    Spacer()
+                    Image(systemName: "heart.fill").foregroundStyle(Color.recipeAccent).accessibilityHidden(true)
+                }
+                Text("🍝")
+                    .font(.system(size: 58))
+                    .frame(width: 104, height: 104)
+                    .background(paper, in: Circle())
+                    .frame(maxWidth: .infinity)
+                    .accessibilityHidden(true)
+                Text("Spaghetti Carbonara").font(.headline)
+                Label("Added to Saved", systemImage: "checkmark")
+                    .font(.footnote.weight(.semibold)).foregroundStyle(Color.recipeAccent)
+            }
+            .padding(14)
+            .background(Color.recipeCard, in: card)
+            .overlay { card.strokeBorder(.secondary.opacity(0.25)) }
+            .background { card.fill(paper).rotationEffect(.degrees(4)) }
+            .padding(6)
         }
     }
 }

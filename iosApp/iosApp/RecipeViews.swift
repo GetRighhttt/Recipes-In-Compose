@@ -199,7 +199,7 @@ struct ExploreView: View {
             }
 
             if origins.loading {
-                LoadingDots(label: "Loading countries", showsLabel: true)
+                CrumbLoadingIndicator(label: "Loading countries", showsLabel: true)
             } else if origins.value.isEmpty {
                 RetryView(message: "Couldn’t load countries.", retry: model.services.retryOrigins)
             } else {
@@ -256,7 +256,7 @@ struct ExploreView: View {
         return VStack(alignment: .leading, spacing: 8) {
             sectionHeader("A crumb to follow") {
                 if state.loading {
-                    LoadingDots(label: "Finding another crumb").frame(width: 100, height: 44)
+                    CrumbLoadingIndicator(label: "Finding another crumb").frame(width: 100, height: 44)
                 } else if state.value != nil {
                     Button(action: model.services.refreshFeatured) {
                         Label("Surprise me", systemImage: "arrow.clockwise")
@@ -361,7 +361,7 @@ private struct CountriesView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 8) {
                 if loading {
-                    LoadingDots(label: "Loading countries", showsLabel: true)
+                    CrumbLoadingIndicator(label: "Loading countries", showsLabel: true)
                 } else if countries.isEmpty {
                     if let onRetry {
                         RetryView(message: "Couldn’t load countries.", retry: onRetry)
@@ -447,7 +447,7 @@ private struct OriginRecipesView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
                 if meals.loading {
-                    LoadingDots(label: "Loading recipes", showsLabel: true).frame(maxWidth: .infinity).padding(24)
+                    CrumbLoadingIndicator(label: "Loading recipes", showsLabel: true).frame(maxWidth: .infinity).padding(24)
                 } else if let error = meals.error {
                     RetryView(message: error) {
                         meals.loading = true
@@ -501,7 +501,7 @@ private struct OriginRecipeView: View {
             } else {
                 Group {
                     if result.loading {
-                        LoadingDots(label: "Loading recipe", showsLabel: true)
+                        CrumbLoadingIndicator(label: "Loading recipe", showsLabel: true)
                     } else {
                         RetryView(message: result.error ?? "This recipe is unavailable.") {
                             result.loading = true
@@ -534,7 +534,7 @@ struct DishSearchView: View {
     var body: some View {
         ScrollView {
             if model.search.loading {
-                LoadingDots(label: "Loading dishes", showsLabel: true).padding(32)
+                CrumbLoadingIndicator(label: "Loading dishes", showsLabel: true).padding(32)
             } else if let error = model.search.error {
                 RetryView(message: error, retry: model.services.retrySearch).padding(24)
             } else if model.search.value.isEmpty {
@@ -575,7 +575,7 @@ struct SavedDishesView: View {
     var body: some View {
         Group {
             if model.saved.loading {
-                LoadingDots(label: "Loading saved dishes", showsLabel: true).frame(maxWidth: .infinity, maxHeight: .infinity)
+                CrumbLoadingIndicator(label: "Loading saved dishes", showsLabel: true).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if model.saved.value.isEmpty {
                 if let error = model.saved.error {
                     RetryView(message: error, retry: model.services.retrySaved)
@@ -669,6 +669,43 @@ private struct FeaturedDishView: View {
     }
 }
 
+private struct TrailStampBanner: View {
+    let country: String
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var visible = false
+
+    var body: some View {
+        Group {
+            if visible {
+                HStack(spacing: 10) {
+                    Image(systemName: "checkmark").accessibilityHidden(true)
+                    Text("\(country) stamp collected")
+                        .font(ExploreType.label)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .multilineTextAlignment(.leading)
+                .foregroundStyle(Color.recipeAccent)
+                .padding(12)
+                .overlay {
+                    RoundedRectangle(cornerRadius: 14)
+                        .strokeBorder(Color.recipeAccent.opacity(0.4), lineWidth: 1)
+                }
+                .padding(.bottom, 12)
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.94)))
+            }
+        }
+        .task(id: country) {
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.22)) { visible = true }
+            do {
+                try await Task.sleep(for: .milliseconds(3_200))
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.32)) { visible = false }
+            } catch {
+                visible = false
+            }
+        }
+    }
+}
+
 private struct DishDetailsView: View {
     @EnvironmentObject private var model: RecipeModel
     @Environment(\.dismiss) private var dismiss
@@ -700,17 +737,7 @@ private struct DishDetailsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if let trailCountry, model.exploredCountries.contains(trailCountry) {
-                    HStack(spacing: 10) {
-                        Image(systemName: "checkmark").accessibilityHidden(true)
-                        Text("\(trailCountry) stamp collected")
-                            .font(ExploreType.label)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .multilineTextAlignment(.leading)
-                    .foregroundStyle(Color.recipeAccent)
-                    .padding(12)
-                    .background(Color.recipeAccent.opacity(0.15), in: RoundedRectangle(cornerRadius: 14))
-                    .padding(.bottom, 12)
+                    TrailStampBanner(country: trailCountry)
                 }
                 photoAndCaption
 
@@ -844,7 +871,7 @@ private struct DishDetailsView: View {
     private func refreshButton(action: @escaping () -> Void) -> some View {
         Button(action: action) {
             if refreshing {
-                LoadingDots(label: "Loading another dish", dotSize: 4)
+                CrumbLoadingIndicator(label: "Loading another dish", size: 16)
             } else {
                 Image(systemName: "arrow.clockwise")
                     .font(.subheadline.weight(.semibold))
@@ -953,56 +980,45 @@ private struct RecipeChangeLabel: View {
     let label: LocalizedStringKey
 
     var body: some View {
-        LoadingDots(label: label, inline: true)
+        CrumbLoadingIndicator(label: label, inline: true)
             .frame(minHeight: 44)
     }
 }
 
-struct LoadingDots: View {
+struct CrumbLoadingIndicator: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let label: LocalizedStringKey
     var showsLabel = false
     var inline = false
-    var dotSize: CGFloat = 6
-
-    private let stepDuration = 0.13
+    var size: CGFloat = 24
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: stepDuration, paused: reduceMotion)) { context in
-            let activeDot = Int(context.date.timeIntervalSinceReferenceDate / stepDuration) % 3
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion)) { context in
+            let phase = context.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.23)
+            let angle = phase < 0.81 ? -12 * sin(phase / 0.81 * 2 * .pi) : 0
+            let crumb = Image("CrumbMark")
+                .resizable()
+                .scaledToFit()
+                .frame(width: size, height: size)
+                .rotationEffect(.degrees(reduceMotion ? 0 : angle))
+                .accessibilityHidden(true)
             if inline {
-                HStack(spacing: 0) {
-                    Text(label)
-                    ForEach(0..<3) { dot in
-                        Text(".").opacity(dotOpacity(dot, activeDot: activeDot))
-                    }
+                HStack(spacing: 6) {
+                    Text(label).font(.subheadline.weight(.semibold))
+                    crumb
                 }
-                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.recipeAccent)
             } else {
                 VStack(spacing: 8) {
-                    HStack(spacing: dotSize) {
-                        ForEach(0..<3) { dot in
-                            Circle()
-                                .fill(Color.recipeAccent)
-                                .frame(width: dotSize, height: dotSize)
-                                .opacity(dotOpacity(dot, activeDot: activeDot))
-                        }
-                    }
+                    crumb
                     if showsLabel {
-                        Text(label)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                        Text(label).font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(label))
-    }
-
-    private func dotOpacity(_ dot: Int, activeDot: Int) -> Double {
-        reduceMotion || dot == activeDot ? 1 : 0.36
     }
 }
 

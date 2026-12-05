@@ -1,15 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Shared because both platform hosts render the same onboarding copy. -->
-    <string name="onboarding_discover_label">Discover</string>
-    <string name="onboarding_discover_title">Follow the crumbs</string>
-    <string name="onboarding_discover_description">Explore cuisines, search by dish name, and open complete recipes whenever inspiration strikes.</string>
-    <string name="onboarding_save_label">Save</string>
-    <string name="onboarding_save_title">Keep your favorite crumbs</string>
-    <string name="onboarding_save_description">Build a personal collection of favorites so your best discoveries are always easy to find.</string>
-    <string name="onboarding_nearby_label">Explore nearby</string>
-    <string name="onboarding_nearby_title">Turn appetite into a destination</string>
-    <string name="onboarding_nearby_description">Find shops near you, inspect their location, and open driving directions when you are ready to go.</string>
+    <string name="onboarding_brand">Crumbtrail</string>
+    <string name="onboarding_discover_label">A taste of somewhere new</string>
+    <string name="onboarding_discover_title">Follow the crumbs. Find your next favorite.</string>
+    <string name="onboarding_discover_description">Pick a country and open a recipe to start your trail.</string>
+    <string name="onboarding_discover_tip">Feeling spontaneous? Try Surprise me.</string>
+    <string name="onboarding_collect_label">One recipe. One new stamp.</string>
+    <string name="onboarding_collect_title">A small discovery. A stamp to keep.</string>
+    <string name="onboarding_collect_description">Open a crumb to collect its country stamp. Every six stamps starts a fresh round.</string>
+    <string name="onboarding_collect_tip">Revisit every stamp in Visited countries.</string>
+    <string name="onboarding_save_label">Good finds are worth keeping</string>
+    <string name="onboarding_save_title">Save a little inspiration for later.</string>
+    <string name="onboarding_save_description">Tap the heart on a recipe to keep it in Saved.</string>
+    <string name="onboarding_save_tip">Going out instead? Find a bite in Nearby.</string>
+    <string name="onboarding_start">Start exploring</string>
+    <string name="onboarding_back">Back</string>
+    <string name="onboarding_passport">Your flavor passport</string>
+    <string name="onboarding_destinations">Italy, Mexico, and Japan</string>
+    <string name="onboarding_example_progress">1 of 6 stamps</string>
+    <string name="onboarding_recipe_name">Spaghetti Carbonara</string>
+    <string name="onboarding_recipe_origin">A keeper from Italy</string>
+    <string name="onboarding_saved_note">Added to Saved</string>
+    <string name="onboarding_country_italy">Italy</string>
+    <string name="onboarding_country_mexico">Mexico</string>
+    <string name="onboarding_country_japan">Japan</string>
+    <string name="onboarding_country_france">France</string>
+    <string name="onboarding_country_india">India</string>
+    <string name="onboarding_country_greece">Greece</string>
     <string name="onboarding_page_description">Page %1$d of %2$d</string>
     <string name="skip">Skip</string>
     <string name="next">Next</string>

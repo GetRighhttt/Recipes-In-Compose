@@ -1,6 +1,12 @@
 package com.example.recipe_app_compose.features.categories.presentation.view
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -29,6 +35,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -171,23 +178,40 @@ fun RecipeScreen(
 fun TrailStampBanner(country: String) {
     val colors = MaterialTheme.colorScheme
     val typography = exploreTypography()
-    Surface(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-        shape = RoundedCornerShape(14.dp),
-        color = colors.primaryContainer,
-        contentColor = colors.onPrimaryContainer,
+    var visible by rememberSaveable(country) { mutableStateOf(false) }
+    var shown by rememberSaveable(country) { mutableStateOf(false) }
+    LaunchedEffect(country) {
+        if (shown) return@LaunchedEffect
+        visible = true
+        delay(3_200)
+        shown = true
+        visible = false
+    }
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(tween(180)) + scaleIn(tween(220), initialScale = 0.94f),
+        exit = fadeOut(tween(320)) + shrinkVertically(tween(320)),
     ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        Surface(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite },
+            shape = RoundedCornerShape(14.dp),
+            color = Color.Transparent,
+            contentColor = colors.primary,
+            border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.4f)),
         ) {
-            Icon(painterResource(Res.drawable.action_check), null, Modifier.size(20.dp))
-            Text(
-                stringResource(Res.string.cuisine_trail_stamp_collected, country),
-                modifier = Modifier.weight(1f),
-                style = typography.labelLarge,
-            )
+            Row(
+                modifier = Modifier.padding(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                Icon(painterResource(Res.drawable.action_check), null, Modifier.size(20.dp))
+                Text(
+                    stringResource(Res.string.cuisine_trail_stamp_collected, country),
+                    modifier = Modifier.weight(1f),
+                    style = typography.labelLarge,
+                )
+            }
         }
     }
 }

@@ -1,27 +1,26 @@
 package com.example.recipe_app_compose.core.components
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.graphicsLayer
+import com.example.recipe_app_compose.shared.generated.resources.Res
+import com.example.recipe_app_compose.shared.generated.resources.crumb_mark
+import org.jetbrains.compose.resources.painterResource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
@@ -29,29 +28,29 @@ const val LoadingDotDimAlpha = 0.36f
 private const val DotCount = 3
 private const val DotStepMillis = 130L
 
-/**
- * Cycles the same three dots for loading and work in progress.
- * @author Stefan Bayne
- * @since 2026-12-04
- */
 @Composable
 fun AppLoadingIndicator(
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.primary,
-    dotSize: Dp = 6.dp,
+    size: Dp = 24.dp,
 ) {
-    val activeDot by rememberActiveLoadingDot()
-
-    Row(
-        modifier = modifier.semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
-        horizontalArrangement = Arrangement.spacedBy(dotSize),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        repeat(DotCount) { dot ->
-            val opacity = if (activeDot == null || dot == activeDot) 1f else LoadingDotDimAlpha
-            Box(Modifier.size(dotSize).background(color.copy(alpha = opacity), CircleShape))
+    val angle = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        if (coroutineContext[MotionDurationScale]?.scaleFactor == 0f) return@LaunchedEffect
+        while (isActive) {
+            angle.animateTo(-12f, tween(240))
+            angle.animateTo(8f, tween(330))
+            angle.animateTo(0f, tween(240))
+            delay(420)
         }
     }
+    Image(
+        painter = painterResource(Res.drawable.crumb_mark),
+        contentDescription = null,
+        modifier = modifier
+            .size(size)
+            .semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate }
+            .graphicsLayer { rotationZ = angle.value },
+    )
 }
 
 @Composable

@@ -1,0 +1,241 @@
+<div id="crumbtrail-onboarding" class="viz-dotted-background" lang="en">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&display=swap');
+    #crumbtrail-onboarding {
+      color-scheme: light dark;
+      --ct-paper: light-dark(#fcf7ef,#221c18);
+      --ct-card: light-dark(#fffaf3,#2b221d);
+      --ct-ink: light-dark(#31231c,#f7ebe0);
+      --ct-muted: light-dark(#735e50,#c4ada0);
+      --ct-red: light-dark(#982e20,#ffb4a0);
+      --ct-on-red: light-dark(#fff8ef,#581c13);
+      --ct-wash: light-dark(#f4e8dc,#362a24);
+      --ct-line: light-dark(#e1cfc0,#594537);
+      --ct-gold: light-dark(#f3dfb6,#423322);
+      --ct-green: light-dark(#425a37,#c2d4a3);
+      --ct-green-wash: light-dark(#e8eddc,#2d3827);
+      --ct-radius: 20px;
+      padding: 18px 0;
+      color: var(--ct-ink);
+      font: 15px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+    }
+    #crumbtrail-onboarding * { box-sizing: border-box; }
+    #crumbtrail-onboarding [hidden] { display:none!important; }
+    #crumbtrail-onboarding h1, #crumbtrail-onboarding h2, #crumbtrail-onboarding p { margin:0; }
+    #crumbtrail-onboarding button { font:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    #crumbtrail-onboarding button:focus-visible { outline:3px solid var(--ct-red);outline-offset:4px; }
+    #crumbtrail-onboarding .phone {
+      max-width:390px; margin:0 auto; background:var(--ct-paper);
+      border:1px solid var(--ct-line); border-radius:28px; overflow:hidden;
+    }
+    #crumbtrail-onboarding .top {
+      display:flex;align-items:center;justify-content:space-between;
+      padding:20px 24px 12px;gap:12px;
+    }
+    #crumbtrail-onboarding .brand { display:flex;align-items:center;gap:7px;font:700 19px 'Bricolage Grotesque',sans-serif;letter-spacing:-.5px; }
+    #crumbtrail-onboarding .brand i, #crumbtrail-onboarding .brand svg { color:var(--ct-red);width:20px;height:20px; }
+    #crumbtrail-onboarding .quiet-button { border:0;background:transparent;color:var(--ct-muted);min-height:44px;padding:8px 4px; }
+    #crumbtrail-onboarding .slide { padding:12px 24px 0; }
+    #crumbtrail-onboarding .eyebrow { color:var(--ct-red);font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;margin-bottom:6px; }
+    #crumbtrail-onboarding h1 { font:700 32px/1.08 'Bricolage Grotesque',sans-serif;letter-spacing:-1px;max-width:310px; }
+    #crumbtrail-onboarding .description { color:var(--ct-muted);margin-top:12px;max-width:320px;min-height:69px; }
+    #crumbtrail-onboarding .art { margin-top:24px;position:relative;min-height:284px;display:flex;align-items:center;justify-content:center; }
+    #crumbtrail-onboarding .passport {
+      width:100%;background:var(--ct-gold);border-radius:var(--ct-radius);
+      padding:20px 18px 18px;position:relative;
+    }
+    #crumbtrail-onboarding .passport:before { content:'';position:absolute;inset:10px;border:1px solid var(--ct-line);border-radius:calc(var(--ct-radius) - 7px);pointer-events:none; }
+    #crumbtrail-onboarding .passport-head { display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-weight:600; }
+    #crumbtrail-onboarding .passport-head svg { width:18px;height:18px; }
+    #crumbtrail-onboarding .stamp-row { display:flex;align-items:center;justify-content:space-around;gap:8px;padding:26px 0 20px;position:relative; }
+    #crumbtrail-onboarding .stamp { width:83px;min-height:102px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1.5px dashed var(--ct-line);border-radius:42px 42px 14px 14px;color:var(--ct-muted);font-size:12px; }
+    #crumbtrail-onboarding .stamp .flag { font-size:29px;line-height:1.2; }
+    #crumbtrail-onboarding .stamp:first-child { transform:rotate(-8deg);color:var(--ct-red);border:2px solid var(--ct-red);background:var(--ct-card); }
+    #crumbtrail-onboarding .stamp:nth-child(2) { transform:translateY(12px) rotate(4deg); }
+    #crumbtrail-onboarding .stamp:nth-child(3) { transform:rotate(9deg); }
+    #crumbtrail-onboarding .passport-foot { margin-top:14px;padding-top:12px;border-top:1px solid var(--ct-line);font-size:12px;display:flex;justify-content:space-between;gap:8px;position:relative; }
+    #crumbtrail-onboarding .hint { display:flex;align-items:center;gap:10px;margin-top:16px;padding:12px 0;color:var(--ct-muted);font-size:13px;min-height:58px; }
+    #crumbtrail-onboarding .hint svg { width:19px;height:19px;flex-shrink:0;color:var(--ct-red); }
+    #crumbtrail-onboarding .hint strong { font-weight:600;color:var(--ct-ink); }
+    #crumbtrail-onboarding .stamp-sheet { width:100%;padding:20px;background:var(--ct-card);border:1px solid var(--ct-line);border-radius:var(--ct-radius);transform:rotate(-3deg); }
+    #crumbtrail-onboarding .sheet-title { display:flex;align-items:center;justify-content:space-between;font:600 16px 'Bricolage Grotesque',sans-serif;gap:10px; }
+    #crumbtrail-onboarding .sheet-title span { font:12px -apple-system,sans-serif;color:var(--ct-muted); }
+    #crumbtrail-onboarding .stamp-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin:18px 0; }
+    #crumbtrail-onboarding .seal { min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ct-muted);border:1px dashed var(--ct-line);border-radius:50%;font-size:11px; }
+    #crumbtrail-onboarding .seal .flag { font-size:23px; }
+    #crumbtrail-onboarding .seal.collected { border:2px solid var(--ct-red);color:var(--ct-red);background:var(--ct-wash);transform:rotate(-8deg); }
+    #crumbtrail-onboarding .seal svg { width:17px;height:17px;opacity:.7; }
+    #crumbtrail-onboarding .reward { display:flex;align-items:center;justify-content:center;gap:7px;font-size:12px;color:var(--ct-red);padding-top:12px;border-top:1px solid var(--ct-line); }
+    #crumbtrail-onboarding .reward svg { width:16px;height:16px; }
+    #crumbtrail-onboarding .recipe-stack { width:100%;position:relative;padding:0 12px; }
+    #crumbtrail-onboarding .recipe-stack:before { content:'';position:absolute;inset:9px 10px -9px;background:var(--ct-wash);border:1px solid var(--ct-line);border-radius:var(--ct-radius);transform:rotate(5deg); }
+    #crumbtrail-onboarding .recipe { background:var(--ct-card);border:1px solid var(--ct-line);border-radius:var(--ct-radius);padding:16px;position:relative;transform:rotate(-3deg); }
+    #crumbtrail-onboarding .recipe-top { display:flex;justify-content:space-between;align-items:center;font-size:11px;text-transform:uppercase;letter-spacing:1.4px;color:var(--ct-muted); }
+    #crumbtrail-onboarding .heart { width:34px;height:34px;background:var(--ct-wash);color:var(--ct-red);border-radius:50%;display:grid;place-items:center; }
+    #crumbtrail-onboarding .heart svg { width:17px;height:17px;fill:var(--ct-red); }
+    #crumbtrail-onboarding .dish { display:flex;align-items:center;justify-content:center;background:var(--ct-gold);border-radius:50%;width:132px;height:132px;margin:8px auto 16px;font-size:76px; }
+    #crumbtrail-onboarding .recipe-name { font:600 19px 'Bricolage Grotesque',sans-serif; }
+    #crumbtrail-onboarding .recipe-origin { color:var(--ct-muted);font-size:12px;margin-top:4px; }
+    #crumbtrail-onboarding .saved-note { position:absolute;right:0;bottom:8px;display:flex;align-items:center;gap:7px;background:var(--ct-green-wash);color:var(--ct-green);padding:10px 13px;border-radius:12px;transform:rotate(3deg);font-size:12px;font-weight:600; }
+    #crumbtrail-onboarding .saved-note svg { width:15px;height:15px; }
+    #crumbtrail-onboarding .footer { padding:18px 24px 24px; }
+    #crumbtrail-onboarding .progress-row { display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;min-height:44px; }
+    #crumbtrail-onboarding .back { display:flex;align-items:center;gap:4px;font-size:13px; }
+    #crumbtrail-onboarding .back svg { width:16px;height:16px; }
+    #crumbtrail-onboarding .dots { display:flex;align-items:center;gap:5px; }
+    #crumbtrail-onboarding .dot { width:26px;height:44px;display:grid;place-items:center;border:0;background:transparent;padding:0; }
+    #crumbtrail-onboarding .dot:after { content:'';width:6px;height:6px;border-radius:4px;background:var(--ct-line);transition:width .2s; }
+    #crumbtrail-onboarding .dot[aria-current="step"]:after { width:22px;background:var(--ct-red); }
+    #crumbtrail-onboarding .counter { font-size:12px;color:var(--ct-muted);min-width:43px;text-align:right; }
+    #crumbtrail-onboarding .primary { display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:14px;background:var(--ct-red);color:var(--ct-on-red);min-height:52px;font-weight:600; }
+    #crumbtrail-onboarding .primary svg { width:18px;height:18px; }
+    #crumbtrail-onboarding .end { padding:36px 24px 24px;text-align:center;min-height:590px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px; }
+    #crumbtrail-onboarding .end h1 { max-width:280px; }
+    #crumbtrail-onboarding .end .passport { text-align:left;margin:16px 0; }
+    #crumbtrail-onboarding .end p { color:var(--ct-muted); }
+    #crumbtrail-onboarding .slide { animation:ct-reveal .25s ease-out; }
+    @keyframes ct-reveal { from { opacity:.7;transform:translateX(8px); } to { opacity:1;transform:translateX(0); } }
+    @media(prefers-reduced-motion:reduce) { #crumbtrail-onboarding *, #crumbtrail-onboarding *:after { animation:none!important;transition:none!important; } }
+    @media(max-width:359px) { #crumbtrail-onboarding .slide,#crumbtrail-onboarding .top,#crumbtrail-onboarding .footer { padding-left:18px;padding-right:18px; } #crumbtrail-onboarding h1 { font-size:29px; } #crumbtrail-onboarding .stamp { width:72px; } }
+  </style>
+  <section class="phone" aria-label="Crumbtrail onboarding">
+    <header class="top">
+      <div class="brand"><i data-lucide="route" aria-hidden="true"></i>crumbtrail</div>
+      <button class="quiet-button" data-action="skip">Skip</button>
+    </header>
+    <main class="pages" aria-live="polite">
+      <section class="slide" data-page="0" aria-label="Discover, page 1 of 3">
+        <p class="eyebrow">A taste of somewhere new</p>
+        <h1>Follow the crumbs.<br>Find your next favorite.</h1>
+        <p class="description">Pick a country and open a recipe. A little curiosity is all it takes to start your trail.</p>
+        <div class="art" role="img" aria-label="A food passport with Italy, Mexico, and Japan as possible destinations">
+          <div class="passport">
+            <div class="passport-head"><span>Your flavor passport</span><i data-lucide="globe" aria-hidden="true"></i></div>
+            <div class="stamp-row">
+              <div class="stamp"><span class="flag" aria-hidden="true">🇮🇹</span><strong>Italy</strong></div>
+              <div class="stamp"><span class="flag" aria-hidden="true">🇲🇽</span><strong>Mexico</strong></div>
+              <div class="stamp"><span class="flag" aria-hidden="true">🇯🇵</span><strong>Japan</strong></div>
+            </div>
+            <div class="passport-foot"><span>Next stop</span><strong>Somewhere delicious →</strong></div>
+          </div>
+        </div>
+        <div class="hint"><i data-lucide="shuffle" aria-hidden="true"></i><span>Feeling spontaneous? Try <strong>Surprise me.</strong></span></div>
+      </section>
+      <section class="slide" data-page="1" aria-label="Collect, page 2 of 3" hidden>
+        <p class="eyebrow">One recipe. One new stamp.</p>
+        <h1>A small discovery.<br>A stamp to keep.</h1>
+        <p class="description">Open a crumb to collect its country stamp. Every six stamps starts a fresh round of discoveries.</p>
+        <div class="art" role="img" aria-label="Example trail with Italy collected and five more stamps to discover">
+          <div class="stamp-sheet">
+            <div class="sheet-title">The Crumb trail <span>1 of 6 stamps</span></div>
+            <div class="stamp-grid">
+              <div class="seal collected"><span class="flag" aria-hidden="true">🇮🇹</span><strong>Italy</strong></div>
+              <div class="seal"><i data-lucide="plus" aria-hidden="true"></i><span>Mexico</span></div>
+              <div class="seal"><i data-lucide="plus" aria-hidden="true"></i><span>Japan</span></div>
+              <div class="seal"><i data-lucide="plus" aria-hidden="true"></i><span>France</span></div>
+              <div class="seal"><i data-lucide="plus" aria-hidden="true"></i><span>India</span></div>
+              <div class="seal"><i data-lucide="plus" aria-hidden="true"></i><span>Greece</span></div>
+            </div>
+            <div class="reward"><i data-lucide="check" aria-hidden="true"></i>Italy stamp collected</div>
+          </div>
+        </div>
+        <div class="hint"><i data-lucide="book-open" aria-hidden="true"></i><span>Revisit every stamp in <strong>Visited countries.</strong></span></div>
+      </section>
+      <section class="slide" data-page="2" aria-label="Keep exploring, page 3 of 3" hidden>
+        <p class="eyebrow">Good finds are worth keeping</p>
+        <h1>Save a little<br>inspiration for later.</h1>
+        <p class="description">Heart the recipes you want to cook again. Your favorite crumbs will be waiting in Saved.</p>
+        <div class="art" role="img" aria-label="Spaghetti Carbonara from Italy saved to your recipe collection">
+          <div class="recipe-stack">
+            <div class="recipe">
+              <div class="recipe-top"><span>A keeper from Italy</span><span class="heart"><i data-lucide="heart" aria-hidden="true"></i></span></div>
+              <div class="dish" aria-hidden="true">🍝</div>
+              <div class="recipe-name">Spaghetti Carbonara</div>
+              <div class="recipe-origin">Italy · A crumb worth coming back to</div>
+            </div>
+            <div class="saved-note"><i data-lucide="check" aria-hidden="true"></i>Added to Saved</div>
+          </div>
+        </div>
+        <div class="hint"><i data-lucide="map-pin" aria-hidden="true"></i><span>Going out instead? Find a bite in <strong>Nearby.</strong></span></div>
+      </section>
+    </main>
+    <footer class="footer">
+      <div class="progress-row">
+        <button class="quiet-button back" data-action="back" aria-label="Previous onboarding page"><i data-lucide="arrow-left" aria-hidden="true"></i><span>Back</span></button>
+        <div class="dots" aria-label="Onboarding pages">
+          <button class="dot" data-jump="0" aria-label="Discover, page 1" aria-current="step"></button>
+          <button class="dot" data-jump="1" aria-label="Collect, page 2"></button>
+          <button class="dot" data-jump="2" aria-label="Save, page 3"></button>
+        </div>
+        <span class="counter">1 of 3</span>
+      </div>
+      <button class="primary" data-action="next"><span>Next</span><i data-lucide="arrow-right" aria-hidden="true"></i></button>
+    </footer>
+    <section class="end" hidden aria-label="Onboarding complete">
+      <p class="eyebrow">Your trail starts here</p>
+      <h1>Let’s find your<br>first crumb.</h1>
+      <p>A whole world of good food is waiting.</p>
+      <div class="passport"><div class="passport-head"><span>The Crumb trail</span><i data-lucide="globe" aria-hidden="true"></i></div><div class="stamp-row"><div class="stamp"><span class="flag" aria-hidden="true">🇮🇹</span><strong>Italy</strong></div><div class="stamp"><span class="flag" aria-hidden="true">🇲🇽</span><strong>Mexico</strong></div><div class="stamp"><span class="flag" aria-hidden="true">🇯🇵</span><strong>Japan</strong></div></div><div class="passport-foot"><span>Ready when you are</span><strong>0 of 6 stamps</strong></div></div>
+      <button class="quiet-button" data-action="restart">Replay introduction</button>
+    </section>
+  </section>
+  <script>
+    (() => {
+      const root = document.getElementById('crumbtrail-onboarding');
+      const phone = root.querySelector('.phone');
+      const saved = window.openai?.widgetState;
+      let page = Math.max(0,Math.min(3,Number(saved?.privateContent?.page) || 0));
+      const state = { roundedCorners:20, showTips:true };
+      function render() {
+        root.querySelectorAll('[data-page]').forEach(el => el.hidden = Number(el.dataset.page) !== page);
+        root.querySelector('.pages').hidden = page === 3;
+        root.querySelector('.footer').hidden = page === 3;
+        root.querySelector('.end').hidden = page !== 3;
+        root.querySelector('[data-action="skip"]').hidden = page >= 2;
+        root.querySelector('[data-action="back"]').style.visibility = page === 0 ? 'hidden' : 'visible';
+        root.querySelector('.counter').textContent = `${Math.min(page+1,3)} of 3`;
+        root.querySelector('[data-action="next"] span').textContent = page === 2 ? 'Start exploring' : 'Next';
+        root.querySelectorAll('[data-jump]').forEach(el => {
+          if(Number(el.dataset.jump) === page) el.setAttribute('aria-current','step');
+          else el.removeAttribute('aria-current');
+        });
+        phone.style.setProperty('--ct-radius',`${state.roundedCorners}px`);
+        root.querySelectorAll('.hint').forEach(el => el.style.visibility = state.showTips ? 'visible' : 'hidden');
+      }
+      function go(next) {
+        page = Math.max(0,Math.min(3,next));render();
+        window.openai?.setWidgetState?.({modelContent:{onboardingPage:['Discover','Collect stamps','Save favorites','Complete'][page]},privateContent:{page}})?.catch(()=>{});
+      }
+      root.addEventListener('click', e => {
+        const button = e.target.closest('button');if(!button) return;
+        if(button.dataset.jump !== undefined) go(Number(button.dataset.jump));
+        else if(button.dataset.action === 'next') go(page+1);
+        else if(button.dataset.action === 'back') go(page-1);
+        else if(button.dataset.action === 'skip') go(3);
+        else if(button.dataset.action === 'restart') go(0);
+      });
+      let touchStart = null;
+      phone.addEventListener('touchstart', e => { touchStart = e.touches[0].clientX; },{passive:true});
+      phone.addEventListener('touchend', e => {
+        if(touchStart === null || page === 3) return;
+        const distance = e.changedTouches[0].clientX-touchStart;touchStart = null;
+        if(Math.abs(distance)>60) go(Math.max(0,Math.min(2,page+(distance<0?1:-1))));
+      },{passive:true});
+      phone.addEventListener('keydown', e => {
+        if(page === 3) return;
+        if(e.key === 'ArrowRight') { e.preventDefault();go(Math.min(2,page+1)); }
+        if(e.key === 'ArrowLeft') { e.preventDefault();go(page-1); }
+      });
+      window.addEventListener('openai:set_globals',e => {
+        const update = e.detail?.globals?.widgetState?.privateContent;
+        if(Number.isInteger(update?.page)) { page=Math.max(0,Math.min(3,update.page));render(); }
+      });
+      render();
+      if(globalThis.Tweak) {
+        const tweak = new Tweak({container:phone,onChange:render});
+        tweak.addSlider(state,'roundedCorners',{label:'Card corners',min:8,max:28,unit:'px'});
+        tweak.addToggle(state,'showTips',{label:'Feature tips'});
+      }
+    })();
+  </script>
+</div>

@@ -471,7 +471,7 @@ private fun FeaturedDishRefreshAction(viewModel: RecipeViewModel) {
         modifier = Modifier.semantics { contentDescription = label },
     ) {
         if (state.loading && state.item.isNotEmpty()) {
-            AppLoadingIndicator(dotSize = 4.dp)
+            AppLoadingIndicator(size = 16.dp)
         } else {
             Icon(
                 imageVector = Icons.Default.Refresh,

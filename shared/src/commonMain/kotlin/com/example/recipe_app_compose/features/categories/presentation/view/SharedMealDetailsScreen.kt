@@ -303,7 +303,7 @@ private fun FeaturedMealActions(
         ) {
             if (isRefreshing) {
                 AppLoadingIndicator(
-                    dotSize = 4.dp,
+                    size = 16.dp,
                 )
             } else {
                 Icon(

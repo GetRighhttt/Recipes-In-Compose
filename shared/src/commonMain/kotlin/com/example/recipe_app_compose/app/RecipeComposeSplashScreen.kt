@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -26,13 +25,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import com.example.recipe_app_compose.core.animation.animateWithFrameTime
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 import com.example.recipe_app_compose.core.components.AppLoadingIndicator
 import com.example.recipe_app_compose.shared.generated.resources.Res
 import com.example.recipe_app_compose.shared.generated.resources.app_name
-import com.example.recipe_app_compose.shared.generated.resources.nav_restaurant
 import com.example.recipe_app_compose.ui.theme.AppSpacing
 import kotlinx.coroutines.delay
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Timing used by both platforms' branded splash screens. */
@@ -96,27 +95,18 @@ fun RecipeComposeSplashScreen(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
                     modifier = Modifier.size(AppSpacing.ExtraLarge * 3),
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            painter = painterResource(Res.drawable.nav_restaurant),
-                            contentDescription = null,
-                            modifier = Modifier.size(AppSpacing.ExtraLarge * 2),
-                        )
+                        AppLoadingIndicator(size = 44.dp)
                     }
                 }
                 Spacer(Modifier.height(AppSpacing.Small))
                 Text(
                     text = stringResource(Res.string.app_name),
-                    style = MaterialTheme.typography.headlineMedium,
-                )
-                Spacer(Modifier.height(AppSpacing.Large))
-                AppLoadingIndicator(
-                    modifier = Modifier.height(24.dp),
-                    dotSize = 5.dp,
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold),
                 )
             }
         }

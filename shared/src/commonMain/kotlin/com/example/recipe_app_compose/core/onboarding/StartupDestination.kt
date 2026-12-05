@@ -18,4 +18,4 @@ fun resolveStartupDestination(
     else -> StartupDestination.Main
 }
 
-const val CURRENT_ONBOARDING_VERSION = 1
+const val CURRENT_ONBOARDING_VERSION = 2
