@@ -232,12 +232,14 @@ fun IngredientDetailScreen(
     ingredient: Ingredient,
     modifier: Modifier = Modifier,
     topContentPadding: Dp = 0.dp,
+    trailAction: (@Composable () -> Unit)? = null,
 ) {
     IngredientDetailContent(
         ingredient = ingredient,
         modifier = modifier,
         topContentPadding = topContentPadding,
         headerAction = { RecipeSaveAction(ingredient.toRandomMeal()) },
+        trailAction = trailAction,
     )
 }
 
@@ -247,12 +249,14 @@ internal fun IngredientDetailContent(
     modifier: Modifier = Modifier,
     topContentPadding: Dp = 0.dp,
     headerAction: @Composable () -> Unit,
+    trailAction: (@Composable () -> Unit)? = null,
 ) {
     MealDetailsPage(
         meal = ingredient.toMealDetails(),
         modifier = modifier.background(MaterialTheme.colorScheme.background),
         topContentPadding = topContentPadding,
         headerAction = headerAction,
+        trailAction = trailAction,
     )
 }
 

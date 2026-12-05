@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
@@ -31,12 +32,14 @@ import com.example.recipe_app_compose.core.components.AppLoadingIndicator
 import com.example.recipe_app_compose.core.util.Resource
 import com.example.recipe_app_compose.features.categories.domain.repository.RecipeRepository
 import com.example.recipe_app_compose.features.categories.presentation.view.OriginRecipesScreen
+import com.example.recipe_app_compose.features.categories.presentation.view.AllCountriesScreen
 import com.example.recipe_app_compose.features.categories.presentation.view.FavoritesScreen
 import com.example.recipe_app_compose.features.categories.presentation.view.IngredientDetailScreen
 import com.example.recipe_app_compose.features.categories.presentation.view.IngredientScreen
 import com.example.recipe_app_compose.features.categories.presentation.view.RandomMealPage
 import com.example.recipe_app_compose.features.categories.presentation.view.RecipeScreen
 import com.example.recipe_app_compose.features.categories.presentation.view.SavedMealDetailScreen
+import com.example.recipe_app_compose.features.categories.presentation.view.TrailStampBanner
 import com.example.recipe_app_compose.features.categories.presentation.viewmodel.RecipeViewModel
 import com.example.recipe_app_compose.features.location.domain.model.location.LocationData
 import com.example.recipe_app_compose.features.location.presentation.SharedNearbyScreen
@@ -67,6 +70,7 @@ fun RecipeApp(
     val featuredMealState by recipeViewModel.randUiState.collectAsStateWithLifecycle(
         minActiveState = Lifecycle.State.RESUMED,
     )
+    val exploredCountries by recipeViewModel.exploredCountries.collectAsStateWithLifecycle(initialValue = null)
     val topContentPadding by rememberUpdatedState(toolbarPadding.calculateTopPadding())
     val bottomContentPadding by rememberUpdatedState(toolbarPadding.calculateBottomPadding())
 
@@ -84,6 +88,7 @@ fun RecipeApp(
         ) {
             RecipeScreen(
                 origins = origins,
+                exploredCountries = exploredCountries,
                 featuredMealState = featuredMealState,
                 onOriginSelected = { origin ->
                     navController.navigate(
@@ -92,18 +97,8 @@ fun RecipeApp(
                         launchSingleTop = true
                     }
                 },
-                onSearch = {
-                    navController.navigateToPrimaryDestination(
-                        CategoryScreen.IngredientScreen.route
-                    )
-                },
-                onNearbyShops = {
-                    navController.navigateToPrimaryDestination(CategoryScreen.NearbyScreen.route)
-                },
-                onFavorites = {
-                    navController.navigateToPrimaryDestination(
-                        CategoryScreen.FavoriteScreen.route
-                    )
+                onShowAllCountries = {
+                    navController.navigate(CategoryScreen.AllCountries.route) { launchSingleTop = true }
                 },
                 onFeaturedDish = {
                     navController.navigate(CategoryScreen.RandomMealScreen.route) {
@@ -111,8 +106,20 @@ fun RecipeApp(
                     }
                 },
                 onRetry = recipeViewModel::fetchOrigins,
+                onRefreshFeatured = { recipeViewModel.fetchRandomMeal() },
                 topContentPadding = topContentPadding,
                 bottomContentPadding = bottomContentPadding,
+            )
+        }
+        composable(route = CategoryScreen.AllCountries.route) {
+            AllCountriesScreen(
+                origins = origins,
+                exploredCountries = exploredCountries.orEmpty(),
+                onSelect = { origin ->
+                    navController.navigate(CategoryScreen.OriginRecipes.createRoute(origin)) { launchSingleTop = true }
+                },
+                onRetry = recipeViewModel::fetchOrigins,
+                topContentPadding = topContentPadding,
             )
         }
         composable(
@@ -125,7 +132,7 @@ fun RecipeApp(
                 OriginRecipesScreen(
                     meals = meals,
                     onMealSelected = { meal ->
-                        navController.navigate(CategoryScreen.OriginRecipe.createRoute(meal.id)) {
+                        navController.navigate(CategoryScreen.OriginRecipe.createRoute(meal.id, name)) {
                             launchSingleTop = true
                         }
                     },
@@ -136,14 +143,28 @@ fun RecipeApp(
         }
         composable(
             route = CategoryScreen.OriginRecipe.route,
-            arguments = listOf(navArgument(CategoryScreen.OriginRecipe.ARGUMENT) { type = NavType.StringType }),
+            arguments = listOf(
+                navArgument(CategoryScreen.OriginRecipe.ARGUMENT) { type = NavType.StringType },
+                navArgument(CategoryScreen.OriginRecipe.ORIGIN_ARGUMENT) {
+                    type = NavType.StringType
+                    defaultValue = ""
+                },
+            ),
         ) { entry ->
             val mealId = entry.arguments?.getString(CategoryScreen.OriginRecipe.ARGUMENT).orEmpty()
+            val origin = entry.arguments?.getString(CategoryScreen.OriginRecipe.ORIGIN_ARGUMENT).orEmpty()
             val repository: RecipeRepository = koinInject()
             RecipeRequest(mealId, { repository.getMealById(mealId) }) { result, retry ->
                 val meal = result.data
                 if (meal != null) {
-                    IngredientDetailScreen(ingredient = meal, topContentPadding = topContentPadding)
+                    LaunchedEffect(origin, mealId) { recipeViewModel.stampCountry(origin) }
+                    IngredientDetailScreen(
+                        ingredient = meal,
+                        topContentPadding = topContentPadding,
+                        trailAction = if (origin in exploredCountries.orEmpty()) {
+                            { TrailStampBanner(origin) { navController.popBackStack(CategoryScreen.RecipeScreen.route, false) } }
+                        } else null,
+                    )
                 } else {
                     Column(
                         modifier = Modifier.fillMaxSize().padding(top = topContentPadding),
@@ -190,9 +211,15 @@ fun RecipeApp(
         composable(
             route = CategoryScreen.RandomMealScreen.route
         ) {
+            val origin = featuredMealState.item.firstOrNull()?.origin
+            val country = origins.data.orEmpty().firstOrNull { it.equals(origin, ignoreCase = true) }
+            if (country != null) LaunchedEffect(country) { recipeViewModel.stampCountry(country) }
             RandomMealPage(
                 viewModel = recipeViewModel,
                 topContentPadding = topContentPadding,
+                trailAction = if (country != null && country in exploredCountries.orEmpty()) {
+                    { TrailStampBanner(country) { navController.popBackStack(CategoryScreen.RecipeScreen.route, false) } }
+                } else null,
             )
         }
         composable(

@@ -5,6 +5,7 @@ import com.example.recipe_app_compose.core.onboarding.OnboardingCompletionStore
 import com.example.recipe_app_compose.core.persistence.iosPersistenceModule
 import com.example.recipe_app_compose.core.util.Resource
 import com.example.recipe_app_compose.di.sharedAppModule
+import com.example.recipe_app_compose.features.categories.data.CuisineTrail
 import com.example.recipe_app_compose.features.categories.domain.model.details.MealDetails
 import com.example.recipe_app_compose.features.categories.domain.model.details.MealSummary
 import com.example.recipe_app_compose.features.categories.domain.model.details.toMealDetails
@@ -12,6 +13,7 @@ import com.example.recipe_app_compose.features.categories.domain.model.details.t
 import com.example.recipe_app_compose.features.categories.domain.repository.RecipeRepository
 import com.example.recipe_app_compose.features.categories.presentation.FavoritesStore
 import com.example.recipe_app_compose.features.categories.presentation.RecipeStore
+import com.example.recipe_app_compose.features.categories.presentation.OriginShortcut
 import com.example.recipe_app_compose.features.location.domain.location.IosLocationAccess
 import com.example.recipe_app_compose.features.location.domain.states.YelpUiState
 import com.example.recipe_app_compose.features.location.presentation.NearbyStore
@@ -20,6 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import org.koin.dsl.koinApplication
@@ -41,6 +44,7 @@ class IosRecipeServices {
         NearbyStore(container.koin.get(), container.koin.get(), location.value)
     }
     private val onboarding = container.koin.get<OnboardingCompletionStore>()
+    private val cuisineTrail = container.koin.get<CuisineTrail>()
 
     fun checkOnboarding(onResult: (Boolean) -> Unit) {
         observers.launch {
@@ -112,7 +116,28 @@ class IosRecipeServices {
         store.restoreLocationPreference()
     }
 
-    val featuredOrigins: List<String> get() = RecipeStore.featuredOrigins
+    val cuisineTrailGoal get() = CuisineTrail.STAMPS_PER_ROUND
+
+    fun trailStops(countries: List<String>, explored: List<String>, round: List<String>): List<OriginShortcut> =
+        RecipeStore.trailStops(countries, explored, round)
+
+    fun observeCuisineTrail(onChange: (List<String>) -> Unit) {
+        observers.launch {
+            cuisineTrail.countries.catch { emit(emptyList()) }.collect { onChange(it) }
+        }
+    }
+
+    fun stampCountry(country: String) {
+        observers.launch {
+            try {
+                cuisineTrail.stamp(country)
+            } catch (cancellation: CancellationException) {
+                throw cancellation
+            } catch (failure: Exception) {
+                println("Could not save cuisine progress: ${failure.message}")
+            }
+        }
+    }
 
     fun retryOrigins() { recipes.value.fetchOrigins() }
 

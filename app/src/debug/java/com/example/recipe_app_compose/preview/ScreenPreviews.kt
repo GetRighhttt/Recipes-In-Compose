@@ -70,16 +70,16 @@ private fun OnboardingPreview() = PreviewSurface {
 private fun BrowseOriginsPreview() = PreviewSurface {
     RecipeScreen(
         origins = Resource.Success(previewOrigins),
+        exploredCountries = listOf("Japan", "Morocco"),
         featuredMealState = RandomMealUiState(
             loading = false,
             item = listOf(previewMeals.first()),
         ),
         onOriginSelected = {},
-        onSearch = {},
-        onNearbyShops = {},
-        onFavorites = {},
+        onShowAllCountries = {},
         onFeaturedDish = {},
         onRetry = {},
+        onRefreshFeatured = {},
     )
 }
 

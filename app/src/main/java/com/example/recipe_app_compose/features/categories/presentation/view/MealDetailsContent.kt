@@ -69,6 +69,7 @@ internal fun MealDetailsPage(
     modifier: Modifier = Modifier,
     topContentPadding: Dp = 0.dp,
     headerAction: (@Composable () -> Unit)? = null,
+    trailAction: (@Composable () -> Unit)? = null,
 ) {
     Box(
         modifier = modifier.fillMaxSize(),
@@ -85,6 +86,7 @@ internal fun MealDetailsPage(
                 bottom = 18.dp,
             ),
         ) {
+            if (trailAction != null) item { trailAction() }
             item {
                 MealDetailsContent(
                     meal = meal,

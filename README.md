@@ -1,23 +1,26 @@
 # Crumbtrail
 
-A food discovery app for Android and iOS. Find a dish to cook, save its recipe, or look for a nearby restaurant when you feel like going out.
+A food discovery app for Android and iOS. Follow crumbs across cuisines, collect country stamps, and discover places to eat nearby.
 
 I started this project as Recipe Compose to learn Jetpack Compose. It grew into Crumbtrail, with recipe discovery and Yelp restaurant search in one app. Android uses Compose and iOS uses SwiftUI, with shared Kotlin code for feature state, networking, and persistence.
 
 ## Screenshots and demos
 
+The iOS demo follows the final crumb in a round. Collecting Brazil opens a fresh round with Canada as the next stop and 12 stamps in the lifetime total.
+
 | Android | iOS |
 | :---: | :---: |
-| <img src="docs/screenshots/explore.png" width="260" alt="Android Explore screen with a featured dish and country shortcuts"> | <img src="docs/screenshots/ios-explore.png" width="260" alt="iOS Explore screen with a featured dish and country shortcuts"> |
-| <img src="docs/screenshots/android-crumbs.png" width="260" alt="Android country picker with recipe search"> | <img src="docs/screenshots/ios-crumbs.png" width="260" alt="iOS country picker with recipe search"> |
+| <img src="docs/screenshots/android-crumb-trail.png" width="260" alt="Android Crumb trail with Italy as the first stop"> | <img src="docs/screenshots/ios-crumb-trail.png" width="260" alt="iOS Crumb trail with six lifetime stamps and Greece as the next stop"> |
 
-- Watch the [Android walkthrough](docs/demo/recipe-compose-android.mp4) or [iOS walkthrough](docs/demo/recipe-compose-ios.mp4).
-- See [one-tap saving](docs/demo/crumbtrail-android-saving.mp4) and the country picker on [Android](docs/demo/crumbtrail-android-cuisine-demo.mp4) and [iOS](docs/demo/crumbtrail-ios-cuisine-demo.mov).
+- Watch the [iOS Crumb trail demo](docs/demo/crumbtrail-ios-trail.mov).
+- See the full-screen [All countries catalog](docs/screenshots/ios-all-countries.png) and [round rollover](docs/screenshots/ios-crumb-trail-rollover.png) on iOS.
+- See [country browsing](docs/demo/crumbtrail-android-cuisine-demo.mp4) and [one-tap saving](docs/demo/crumbtrail-android-saving.mp4) in earlier Android builds.
 - Browse the [screenshot gallery](docs/screenshots) for recipe details, saved dishes, and restaurant maps.
 
 ## Features
 
-- Browse recipes by country or search for a dish by name.
+- Follow **Next stop** from Explore, or open the searchable **All countries** page. Open a crumb to earn that country’s stamp. Every six stamps completes a round and reveals the next set of countries.
+- Use **Surprise me** to reveal a featured crumb, or search by dish name from the Search tab.
 - Read ingredients and cooking instructions, and open the original recipe or video.
 - Save recipes locally, remove individual dishes, or clear the collection after confirmation.
 - Find Yelp restaurants using device location or a city or ZIP code, then filter the loaded results by name or cuisine.
@@ -33,7 +36,7 @@ The Kotlin Multiplatform `:shared` library contains StateFlow stores, domain and
 | UI and navigation | Compose, Material 3, and Navigation Compose on Android; SwiftUI on iOS |
 | Shared state | Kotlin coroutines, StateFlow stores, Android ViewModel adapters |
 | Networking | Ktor with OkHttp/Darwin engines and kotlinx.serialization |
-| Persistence | Room KMP for saved dishes; Preferences DataStore for onboarding and location choice |
+| Persistence | Room KMP for saved dishes. Preferences DataStore for trail progress, onboarding, and location choice. |
 | Services | TheMealDB recipes and Yelp Fusion restaurant search |
 | Maps and location | Google Maps Compose and Fused Location Provider on Android; MapKit and Core Location on iOS |
 | Dependency injection | Koin |

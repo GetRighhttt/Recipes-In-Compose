@@ -23,4 +23,8 @@ data class RandomMeal(
     val strIngredient8: String? = null,
     val strIngredient9: String? = null,
     val strSource: String? = null,
-)
+    val strCountry: String? = null,
+) {
+    val origin: String
+        get() = strCountry.orEmpty().trim().ifEmpty { strArea.orEmpty().trim() }
+}

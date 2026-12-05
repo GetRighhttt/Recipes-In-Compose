@@ -157,6 +157,7 @@ class MainActivity : ComponentActivity() {
                     val compactTopBar = currentRoute == CategoryScreen.IngredientScreen.route ||
                         currentRoute == CategoryScreen.NearbyScreen.route
                     val scrollsBehindTopBar = when (currentRoute) {
+                        CategoryScreen.AllCountries.route,
                         CategoryScreen.IngredientScreen.route,
                         CategoryScreen.NearbyScreen.route,
                         CategoryScreen.MapScreen.route -> false
@@ -171,6 +172,7 @@ class MainActivity : ComponentActivity() {
                     }
                     val originTitle = currentBackStackEntry?.arguments?.getString(CategoryScreen.OriginRecipes.ARGUMENT)
                     val screenTitle = originTitle ?: stringResource(when (currentRoute) {
+                        CategoryScreen.AllCountries.route -> R.string.all_countries
                         CategoryScreen.OriginRecipes.route -> R.string.crumbs
                         CategoryScreen.RandomMealScreen.route -> R.string.featured_dish
                         CategoryScreen.IngredientScreen.route -> R.string.search
@@ -183,6 +185,7 @@ class MainActivity : ComponentActivity() {
                         else -> R.string.explore
                     })
                     val centerTopBar = isExplore || when (currentRoute) {
+                        CategoryScreen.AllCountries.route,
                         CategoryScreen.OriginRecipes.route,
                         CategoryScreen.RandomMealScreen.route,
                         CategoryScreen.IngredientDetailScreen.route,

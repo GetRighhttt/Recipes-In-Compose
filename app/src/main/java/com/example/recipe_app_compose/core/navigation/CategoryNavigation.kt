@@ -12,13 +12,15 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
  */
 sealed class CategoryScreen(val route: String) {
     data object RecipeScreen : CategoryScreen("recipe_screen")
+    data object AllCountries : CategoryScreen("all_countries")
     data object OriginRecipes : CategoryScreen("origin_recipes/{origin}") {
         const val ARGUMENT = "origin"
         fun createRoute(origin: String) = "origin_recipes/${Uri.encode(origin)}"
     }
-    data object OriginRecipe : CategoryScreen("origin_recipe/{mealId}") {
+    data object OriginRecipe : CategoryScreen("origin_recipe/{mealId}?origin={origin}") {
         const val ARGUMENT = "mealId"
-        fun createRoute(mealId: String) = "origin_recipe/${Uri.encode(mealId)}"
+        const val ORIGIN_ARGUMENT = "origin"
+        fun createRoute(mealId: String, origin: String) = "origin_recipe/${Uri.encode(mealId)}?origin=${Uri.encode(origin)}"
     }
     data object RandomMealScreen : CategoryScreen("random_meal_screen")
     data object IngredientScreen : CategoryScreen("ingredient_screen")

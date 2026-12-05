@@ -1,7 +1,10 @@
 package com.example.recipe_app_compose.di
 
+import android.content.Context
+import androidx.datastore.preferences.preferencesDataStore
 import com.example.recipe_app_compose.BuildConfig
 import com.example.recipe_app_compose.core.navigation.RecipeNavigationSelection
+import com.example.recipe_app_compose.features.categories.data.CuisineTrail
 import com.example.recipe_app_compose.features.categories.data.datasources.local.db.buildRandomMealDatabase
 import com.example.recipe_app_compose.features.categories.data.datasources.local.db.getRandomMealDatabaseBuilder
 import com.example.recipe_app_compose.features.categories.data.datasources.local.db.RandomMealDatabase
@@ -14,6 +17,8 @@ import com.example.recipe_app_compose.features.location.domain.preferences.Locat
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
+
+private val Context.cuisineTrailDataStore by preferencesDataStore(name = "cuisine_trail")
 
 /**
  * Provides the Android implementations of the shared dependencies used by the ViewModels.
@@ -38,6 +43,7 @@ val androidAppModule = module {
         DataStoreLocationPreferenceStore(locationPreferenceDataStore(androidContext()))
     }
 
-    viewModel { RecipeViewModel(get()) }
+    single { CuisineTrail(androidContext().cuisineTrailDataStore) }
+    viewModel { RecipeViewModel(get(), get()) }
     viewModel { DatabaseViewModel(get()) }
 }

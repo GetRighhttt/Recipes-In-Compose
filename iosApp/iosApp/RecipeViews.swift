@@ -3,175 +3,399 @@ import RecipeComposeShared
 import SwiftUI
 import UIKit
 
-/// Shows the featured dish and cuisine shortcuts from the shared recipe store.
-///
-/// - Author: Stefan Bayne
-/// - Since: 2026-12-04
+enum ExploreDestination: Hashable {
+    case featured
+    case countries
+    case country(String)
+    case crumb(id: String, country: String)
+}
+
+private enum ExploreType {
+    static let headline = Font.custom("Inter-SemiBold", size: 24, relativeTo: .title)
+    static let section = Font.custom("Inter-SemiBold", size: 19, relativeTo: .title3)
+    static let body = Font.custom("Inter-Regular", size: 13, relativeTo: .subheadline)
+    static let label = Font.custom("Inter-SemiBold", size: 13, relativeTo: .subheadline)
+    static let small = Font.custom("Inter-Regular", size: 12, relativeTo: .footnote)
+}
+
+/// Connects the country trail, country picker, and featured crumb.
 struct ExploreView: View {
     @EnvironmentObject private var model: RecipeModel
-    @ScaledMetric(relativeTo: .subheadline) private var shortcutWidth = 96.0
-    @State private var showCrumbs = false
-    let onSearch: () -> Void
-    let onNearby: () -> Void
-    let onSaved: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var seenRounds: Int?
+    @State private var trailOpacity = 1.0
+    @Binding var path: [ExploreDestination]
+
+    private var collected: [String] { model.exploredCountries }
+    private var goal: Int { Int(model.services.cuisineTrailGoal) }
+    private var completedRounds: Int { collected.count / goal }
+    private var showingMilestone: Bool { seenRounds.map { $0 < completedRounds } ?? false }
+    private var catalogComplete: Bool {
+        !model.origins.value.isEmpty && model.origins.value.allSatisfy { collected.contains($0) }
+    }
+    private var roundStamps: [String] {
+        let remaining = collected.count % goal
+        let size = showingMilestone || (catalogComplete && remaining == 0) ? goal : remaining
+        return Array(collected.suffix(size))
+    }
+    private var stops: [OriginShortcut] {
+        model.services.trailStops(countries: model.origins.value, explored: collected, round: roundStamps)
+    }
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                Text("Discover your next meal").foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 20) {
+                trailCard.opacity(trailOpacity)
+                countryBrowser.opacity(trailOpacity)
+                featuredCrumb
+            }
+            .frame(maxWidth: 740, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+            .frame(maxWidth: .infinity)
+        }
+        .background(Color.recipeBackground)
+        .navigationDestination(for: ExploreDestination.self) { destination in
+            switch destination {
+            case .featured:
+                if let meal = model.featured.value { FeaturedDishView(initialMeal: meal) }
+            case .countries:
+                AllCountriesView(origins: model.origins, roundStamps: Set(roundStamps), onRetry: model.services.retryOrigins)
+            case .country(let country):
+                OriginRecipesView(origin: country)
+            case .crumb(let id, let country):
+                OriginRecipeView(mealId: id, origin: country, onBackToTrail: { path.removeAll() })
+            }
+        }
+        .task(id: path.isEmpty ? model.trailStamps?.count : nil) { await advanceRound() }
+    }
 
-                Text("What would you like to do?").font(.title2.bold())
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: shortcutWidth), spacing: 8)], spacing: 8) {
-                    shortcut("Search", icon: "magnifyingglass", action: onSearch)
-                    shortcut("Nearby", icon: "storefront", action: onNearby)
-                    shortcut("Saved", icon: "heart", action: onSaved)
+    private func advanceRound() async {
+        guard path.isEmpty, model.trailStamps != nil else { return }
+        guard showingMilestone else {
+            seenRounds = completedRounds
+            return
+        }
+        if !reduceMotion && !catalogComplete {
+            do {
+                try await Task.sleep(for: .milliseconds(650))
+                withAnimation(.easeIn(duration: 0.16)) { trailOpacity = 0.15 }
+                try await Task.sleep(for: .milliseconds(160))
+            } catch {
+                trailOpacity = 1
+                return
+            }
+        }
+        seenRounds = completedRounds
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.22)) { trailOpacity = 1 }
+    }
+
+    private var trailCard: some View {
+        let complete = showingMilestone || catalogComplete
+        let nextCountry = stops.first { !collected.contains($0.country) }?.country
+        let ink = colorScheme == .dark
+            ? Color(red: 1, green: 226.0 / 255, blue: 176.0 / 255)
+            : Color(red: 62.0 / 255, green: 40.0 / 255, blue: 22.0 / 255)
+        let accent = colorScheme == .dark
+            ? Color(red: 1, green: 180.0 / 255, blue: 119.0 / 255)
+            : Color(red: 152.0 / 255, green: 66.0 / 255, blue: 31.0 / 255)
+        let onAccent = colorScheme == .dark
+            ? Color(red: 54.0 / 255, green: 24.0 / 255, blue: 2.0 / 255)
+            : .white
+        let background = colorScheme == .dark
+            ? Color(red: 54.0 / 255, green: 41.0 / 255, blue: 26.0 / 255)
+            : Color(red: 246.0 / 255, green: 228.0 / 255, blue: 191.0 / 255)
+
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                Text("Crumb trail")
+                    .font(ExploreType.headline)
+                    .accessibilityAddTraits(.isHeader)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: complete ? "checkmark" : "globe")
+                    .font(.system(size: 23, weight: .medium))
+                    .foregroundStyle(accent)
+                    .frame(width: 44, height: 44)
+                    .background(accent.opacity(0.12), in: Circle())
+                    .accessibilityHidden(true)
+            }
+            if catalogComplete {
+                Text("You’ve collected every country stamp.").font(ExploreType.body)
+            } else if showingMilestone {
+                Text("Round complete!").font(ExploreType.body)
+            } else {
+                Text("Follow a crumb to collect its country stamp.").font(ExploreType.body)
+            }
+            HStack(spacing: 6) {
+                ForEach(0..<goal, id: \.self) { step in
+                    Capsule().fill(complete || step < roundStamps.count ? accent : ink.opacity(0.18))
+                        .frame(height: 6)
                 }
+            }
+            .accessibilityHidden(true)
+            Group {
+                if catalogComplete {
+                    Text("\(collected.count) cuisines explored")
+                } else {
+                    Text("\(roundStamps.count) of \(goal) stamps · \(collected.count) total")
+                }
+            }
+            .font(ExploreType.label)
+            .monospacedDigit()
+            .foregroundStyle(accent)
 
-                Text("Featured crumb").font(.title2.bold())
-                if let meal = model.featured.value {
-                    let subtitle = [meal.cuisine, meal.category]
-                        .filter { !$0.isEmpty }
-                        .joined(separator: " · ")
-                    NavigationLink {
-                        FeaturedDishView(initialMeal: meal)
-                    } label: {
-                        VStack(alignment: .leading, spacing: 10) {
-                            RecipePhoto(rawURL: meal.imageUrl, maxPixels: 1_280)
-                                .frame(height: 200)
-                            HStack(spacing: 12) {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(meal.name.isEmpty ? "Unknown" : meal.name)
-                                        .font(.headline)
-                                    if !subtitle.isEmpty {
-                                        Text(subtitle)
-                                            .font(.subheadline)
-                                            .foregroundStyle(.secondary)
-                                    }
+            if let nextCountry {
+                NavigationLink(value: ExploreDestination.country(nextCountry)) {
+                    HStack(spacing: 10) {
+                        Text("Next stop · \(nextCountry)")
+                            .font(ExploreType.label)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        Image(systemName: "chevron.forward")
+                            .font(.footnote.weight(.semibold))
+                            .accessibilityHidden(true)
+                    }
+                    .foregroundStyle(onAccent)
+                    .multilineTextAlignment(.leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+                    .frame(minHeight: 44)
+                    .background(accent, in: RoundedRectangle(cornerRadius: 12))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(CrumbPressStyle())
+                .padding(.top, 4)
+            }
+        }
+        .foregroundStyle(ink)
+        .padding(16)
+        .background(background, in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    private var countryBrowser: some View {
+        let origins = model.origins
+        let shortcuts = stops
+        let columnCount = dynamicTypeSize >= .accessibility4 ? 1 : (dynamicTypeSize.isAccessibilitySize ? 2 : 3)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: columnCount)
+
+        return VStack(alignment: .leading, spacing: 8) {
+            sectionHeader("Explore by country") {
+                if !origins.loading && !origins.value.isEmpty {
+                    NavigationLink(value: ExploreDestination.countries) {
+                        Text("All countries")
+                            .font(ExploreType.label)
+                            .frame(minHeight: 44)
+                            .padding(.horizontal, 8)
+                            .contentShape(Rectangle())
+                    }
+                }
+            }
+
+            if origins.loading {
+                LoadingDots(label: "Loading countries", showsLabel: true)
+            } else if origins.value.isEmpty {
+                RetryView(message: "Couldn’t load countries.", retry: model.services.retryOrigins)
+            } else {
+                LazyVGrid(columns: columns, spacing: 8) {
+                    ForEach(shortcuts, id: \.country) { shortcut in
+                        let explored = roundStamps.contains(shortcut.country)
+                        NavigationLink(value: ExploreDestination.country(shortcut.country)) {
+                            VStack(spacing: 4) {
+                                if shortcut.flag.isEmpty {
+                                    Image(systemName: "globe")
+                                        .font(.system(size: 22))
+                                        .frame(height: 28)
+                                        .foregroundStyle(Color.recipeAccent)
+                                        .accessibilityHidden(true)
+                                } else {
+                                    Text(shortcut.flag)
+                                        .font(.system(size: 24))
+                                        .accessibilityHidden(true)
                                 }
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                                Text(shortcut.country)
+                                    .font(ExploreType.label)
+                                    .multilineTextAlignment(.center)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .padding(8)
+                            .frame(maxWidth: .infinity, minHeight: 76)
+                            .background(
+                                explored ? Color.recipeAccent.opacity(0.15) : Color.recipeCard,
+                                in: RoundedRectangle(cornerRadius: 14)
+                            )
+                            .overlay(alignment: .topTrailing) {
+                                if explored {
+                                    Image(systemName: "checkmark")
+                                        .font(.system(size: 9, weight: .bold))
+                                        .foregroundStyle(colorScheme == .dark ? .black : .white)
+                                        .frame(width: 16, height: 16)
+                                        .background(Color.recipeAccent, in: Circle())
+                                        .padding(6)
+                                        .accessibilityHidden(true)
+                                }
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(CrumbPressStyle())
+                        .accessibilityValue(explored ? Text("Explored") : Text(""))
+                    }
+                }
+            }
+        }
+    }
 
-                                Image(systemName: "fork.knife")
-                                    .font(.title3)
+    private var featuredCrumb: some View {
+        let state = model.featured
+        return VStack(alignment: .leading, spacing: 8) {
+            sectionHeader("A crumb to follow") {
+                if state.loading {
+                    LoadingDots(label: "Finding another crumb").frame(width: 100, height: 44)
+                } else if state.value != nil {
+                    Button(action: model.services.refreshFeatured) {
+                        Label("Surprise me", systemImage: "arrow.clockwise")
+                            .font(ExploreType.label)
+                            .frame(minHeight: 44)
+                            .padding(.horizontal, 8)
+                            .contentShape(Rectangle())
+                    }
+                }
+            }
+            if let meal = state.value {
+                NavigationLink(value: ExploreDestination.featured) {
+                    featuredCard(meal)
+                }
+                .buttonStyle(CrumbPressStyle())
+                .disabled(state.loading)
+            }
+            if !state.loading && (state.value == nil || state.error != nil) {
+                Text("Couldn’t find a new crumb.").font(ExploreType.body).foregroundStyle(.secondary)
+                if state.value == nil {
+                    Button("Try again", action: model.services.refreshFeatured)
+                        .frame(minHeight: 44)
+                }
+            }
+        }
+    }
+
+    private func sectionHeader<Trailing: View>(
+        _ title: LocalizedStringKey,
+        @ViewBuilder trailing: () -> Trailing
+    ) -> some View {
+        let layout = dynamicTypeSize >= .xxxLarge
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
+            Text(title)
+                .font(ExploreType.section)
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            trailing()
+        }
+    }
+
+    private func featuredCard(_ meal: MealDetails) -> some View {
+        let metadata = [meal.category, meal.origin]
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " · ")
+        return VStack(alignment: .leading, spacing: 0) {
+            RecipePhoto(rawURL: meal.imageUrl, maxPixels: 1_280)
+                .aspectRatio(16.0 / 9.0, contentMode: .fit)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(meal.name.isEmpty ? "Unknown" : meal.name)
+                    .font(ExploreType.section)
+                if !metadata.isEmpty {
+                    Text(metadata).font(ExploreType.body).foregroundStyle(.secondary)
+                }
+                HStack(spacing: 6) {
+                    Text("Follow this crumb").font(ExploreType.label)
+                    Image(systemName: "chevron.forward").font(.caption.weight(.semibold))
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(Color.recipeAccent)
+            }
+            .padding(14)
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.recipeCard, in: RoundedRectangle(cornerRadius: 18))
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private struct CrumbPressStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.94 : 1)
+            .opacity(configuration.isPressed && reduceMotion ? 0.72 : 1)
+            .contentShape(Rectangle())
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: configuration.isPressed)
+    }
+}
+
+private struct AllCountriesView: View {
+    @State private var query = ""
+    let origins: RecipeModel.LoadState<[String]>
+    let roundStamps: Set<String>
+    let onRetry: () -> Void
+
+    var body: some View {
+        let search = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let matches = search.isEmpty ? origins.value : origins.value.filter { $0.localizedCaseInsensitiveContains(search) }
+
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 8) {
+                if origins.loading {
+                    LoadingDots(label: "Loading countries", showsLabel: true)
+                } else if origins.value.isEmpty {
+                    RetryView(message: "Couldn’t load countries.", retry: onRetry)
+                } else if matches.isEmpty {
+                    Text("No countries match your search.").font(ExploreType.body).foregroundStyle(.secondary)
+                }
+                ForEach(matches, id: \.self) { country in
+                    let explored = roundStamps.contains(country)
+                    NavigationLink(value: ExploreDestination.country(country)) {
+                        HStack(spacing: 8) {
+                            Text(country).font(ExploreType.body)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                            if explored {
+                                Image(systemName: "checkmark")
                                     .foregroundStyle(Color.recipeAccent)
                                     .accessibilityHidden(true)
                             }
-                            .padding([.horizontal, .bottom], 12)
+                            Image(systemName: "chevron.forward")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(Color.secondary)
+                                .accessibilityHidden(true)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.recipeCard)
-                        .clipShape(RoundedRectangle(cornerRadius: 18))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .frame(minHeight: 48)
+                        .background(explored ? Color.recipeAccent.opacity(0.15) : Color.recipeCard,
+                                    in: RoundedRectangle(cornerRadius: 14))
+                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
-                } else if model.featured.loading {
-                    LoadingDots(label: "Loading featured dish", showsLabel: true)
-                } else if let error = model.featured.error {
-                    RetryView(message: error, retry: model.services.refreshFeatured)
+                    .buttonStyle(CrumbPressStyle())
+                    .accessibilityValue(explored ? Text("Explored") : Text(""))
                 }
-
-                originBrowser
             }
             .frame(maxWidth: 740, alignment: .leading)
             .padding(16)
             .frame(maxWidth: .infinity)
         }
         .background(Color.recipeBackground)
-    }
-
-    private var originBrowser: some View {
-        let origins = model.origins
-        let featured = model.services.featuredOrigins.filter(origins.value.contains)
-        let shortcuts = Array((featured + origins.value.filter { !featured.contains($0) }).prefix(3))
-
-        return VStack(alignment: .leading, spacing: 8) {
-            Text("Browse crumbs from…")
-                .font(.title2.bold())
-                .accessibilityAddTraits(.isHeader)
-
-            if origins.loading {
-                LoadingDots(label: "Loading crumbs", showsLabel: true)
-            } else if origins.value.isEmpty {
-                RetryView(message: "Couldn’t load crumbs.", retry: model.services.retryOrigins)
-            } else {
-                HStack(spacing: 0) {
-                    ForEach(shortcuts, id: \.self) { country in
-                        if country != shortcuts.first { Divider().padding(.vertical, 8) }
-                        NavigationLink {
-                            OriginRecipesView(origin: country)
-                        } label: {
-                            Text(country)
-                                .font(.subheadline.weight(.semibold))
-                                .multilineTextAlignment(.center)
-                                .frame(maxWidth: .infinity, minHeight: 52)
-                                .padding(.horizontal, 4)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .background(Color.recipeCard, in: RoundedRectangle(cornerRadius: 16))
-
-                if origins.value.count > shortcuts.count {
-                    Button("All crumbs") { showCrumbs = true }
-                        .font(.subheadline.weight(.semibold))
-                        .frame(minHeight: 44)
-                }
-            }
-        }
-        .sheet(isPresented: $showCrumbs) {
-            OriginPickerView(origins: origins.value)
-        }
-    }
-
-    private func shortcut(
-        _ title: LocalizedStringKey, icon: String, action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            VStack(spacing: 8) {
-                Image(systemName: icon)
-                    .font(.title3)
-                    .foregroundStyle(Color.recipeAccent)
-                    .accessibilityHidden(true)
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .multilineTextAlignment(.center)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-            .background(Color.recipeCard, in: RoundedRectangle(cornerRadius: 14))
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-private struct OriginPickerView: View {
-    @Environment(\.dismiss) private var dismiss
-    @State private var query = ""
-    let origins: [String]
-
-    var body: some View {
-        let search = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        let matches = search.isEmpty ? origins : origins.filter { $0.localizedCaseInsensitiveContains(search) }
-
-        NavigationStack {
-            List {
-                if matches.isEmpty {
-                    Text("No countries match your search.").foregroundStyle(.secondary)
-                }
-                ForEach(matches, id: \.self) { country in
-                    NavigationLink(country) { OriginRecipesView(origin: country) }
-                }
-            }
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
-                        prompt: "Search by country")
-            .navigationTitle("Crumbs")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
-        }
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: "Search by country")
+        .navigationTitle("All countries")
+        .navigationBarTitleDisplayMode(.inline)
+        .recipeNavigationBar()
+        .toolbar(.hidden, for: .tabBar)
     }
 }
 
@@ -220,9 +444,7 @@ private struct OriginRecipesView: View {
                         .padding(.vertical, 24)
                 } else {
                     ForEach(meals.value, id: \.id) { meal in
-                        NavigationLink {
-                            OriginRecipeView(mealId: meal.id)
-                        } label: {
+                        NavigationLink(value: ExploreDestination.crumb(id: meal.id, country: origin)) {
                             RecipeBrowseRow(name: meal.name, imageUrl: meal.imageUrl)
                         }
                         .buttonStyle(.plain)
@@ -255,11 +477,13 @@ private struct OriginRecipeView: View {
     @State private var result = RecipeModel.LoadState<MealDetails?>(value: nil)
     @State private var attempt = 0
     let mealId: String
+    let origin: String
+    let onBackToTrail: () -> Void
 
     var body: some View {
         Group {
             if let meal = result.value {
-                DishDetailsView(meal: meal)
+                DishDetailsView(meal: meal, trailCountry: origin, onBackToTrail: onBackToTrail)
             } else {
                 Group {
                     if result.loading {
@@ -284,6 +508,7 @@ private struct OriginRecipeView: View {
             let response = try? await model.services.mealDetails(id: mealId)
             guard !Task.isCancelled else { return }
             result = RecipeModel.LoadState(value: response?.meal, loading: false, error: response?.error)
+            if response?.meal != nil { model.services.stampCountry(country: origin) }
         }
     }
 }
@@ -412,15 +637,23 @@ private struct SavedDishDestination: Hashable {
 
 private struct FeaturedDishView: View {
     @EnvironmentObject private var model: RecipeModel
+    @Environment(\.dismiss) private var dismiss
     let initialMeal: MealDetails
 
     var body: some View {
+        let meal = model.featured.value ?? initialMeal
+        let country = model.origins.value.first { $0.caseInsensitiveCompare(meal.origin) == .orderedSame }
         DishDetailsView(
-            meal: model.featured.value ?? initialMeal,
+            meal: meal,
             onRefresh: model.services.refreshFeatured,
             refreshing: model.featured.loading,
-            refreshError: model.featured.error
+            refreshError: model.featured.error,
+            trailCountry: country,
+            onBackToTrail: { dismiss() }
         )
+        .task(id: country) {
+            if let country { model.services.stampCountry(country: country) }
+        }
     }
 }
 
@@ -437,6 +670,8 @@ private struct DishDetailsView: View {
     var onRefresh: (() -> Void)? = nil
     var refreshing = false
     var refreshError: String? = nil
+    var trailCountry: String? = nil
+    var onBackToTrail: (() -> Void)? = nil
 
     private let cardShape = RoundedRectangle(cornerRadius: 18)
 
@@ -453,6 +688,27 @@ private struct DishDetailsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                if let trailCountry, let onBackToTrail, model.exploredCountries.contains(trailCountry) {
+                    Button(action: onBackToTrail) {
+                        HStack(spacing: 10) {
+                            Image(systemName: "checkmark").accessibilityHidden(true)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("\(trailCountry) stamp collected").font(ExploreType.label)
+                                Text("Back to trail").font(ExploreType.small)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            Image(systemName: "chevron.forward").font(.footnote).accessibilityHidden(true)
+                        }
+                        .multilineTextAlignment(.leading)
+                        .foregroundStyle(Color.recipeAccent)
+                        .padding(12)
+                        .frame(minHeight: 44)
+                        .background(Color.recipeAccent.opacity(0.15), in: RoundedRectangle(cornerRadius: 14))
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.bottom, 12)
+                }
                 photoAndCaption
 
                 if !meal.ingredients.isEmpty || !meal.instructions.isEmpty {

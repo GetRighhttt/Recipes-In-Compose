@@ -20,6 +20,8 @@ final class RecipeModel: ObservableObject {
     let services = IosRecipeServices()
     @Published private(set) var startup = Startup.splash
     @Published private(set) var origins = LoadState(value: [String]())
+    @Published private(set) var trailStamps: [String]?
+    var exploredCountries: [String] { trailStamps ?? [] }
     @Published private(set) var featured = LoadState<MealDetails?>(value: nil)
     @Published private(set) var search = LoadState(value: [MealDetails]())
     @Published private(set) var saved = LoadState(value: [MealDetails]())
@@ -72,6 +74,9 @@ final class RecipeModel: ObservableObject {
     func observeRecipes() {
         guard !observingRecipes else { return }
         observingRecipes = true
+        services.observeCuisineTrail { [weak self] countries in
+            self?.trailStamps = countries
+        }
         services.observeExplore { [weak self] items, loading, error in
             self?.origins = LoadState(value: items, loading: loading.boolValue, error: error)
         } onFeatured: { [weak self] meal, loading, error in
