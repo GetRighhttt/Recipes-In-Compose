@@ -10,7 +10,7 @@ The iOS demo follows the final crumb in a round. Collecting Brazil opens a fresh
 
 | Android | iOS |
 | :---: | :---: |
-| <img src="docs/screenshots/android-crumb-trail.png" width="260" alt="Android Crumb trail with Italy as the first stop"> | <img src="docs/screenshots/ios-crumb-trail.png" width="260" alt="iOS Crumb trail with six lifetime stamps and Greece as the next stop"> |
+| <img src="docs/screenshots/android-crumb-trail.png" width="260" alt="Android Explore in dark mode with Italy stamped and Mexico as the next stop"> | <img src="docs/screenshots/ios-crumb-trail.png" width="260" alt="iOS Crumb trail with six lifetime stamps and Greece as the next stop"> |
 
 - Watch the [iOS Crumb trail demo](docs/demo/crumbtrail-ios-trail.mov).
 - See the full-screen [All countries catalog](docs/screenshots/ios-all-countries.png) and [round rollover](docs/screenshots/ios-crumb-trail-rollover.png) on iOS.
