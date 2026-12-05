@@ -1,5 +1,6 @@
 package com.example.recipe_app_compose.features.categories.presentation.view
 
+import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -43,6 +44,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.recipe_app_compose.BuildConfig
 import com.example.recipe_app_compose.R
+import com.example.recipe_app_compose.OnboardingActivity
 import com.example.recipe_app_compose.features.categories.presentation.viewmodel.DatabaseViewModel
 import com.example.recipe_app_compose.ui.theme.AppControlShape
 import com.example.recipe_app_compose.ui.theme.AppSizes
@@ -185,6 +187,7 @@ private fun RemoveAllSavedDishesAction(viewModel: DatabaseViewModel) {
 
 @Composable
 private fun AboutSections() {
+    val context = LocalContext.current
     AboutSection(title = stringResource(R.string.app_name)) {
         Row(
             modifier = Modifier
@@ -204,6 +207,19 @@ private fun AboutSections() {
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+    AboutSection(title = stringResource(R.string.about_demo)) {
+        TextButton(
+            onClick = {
+                context.startActivity(
+                    Intent(context, OnboardingActivity::class.java)
+                        .putExtra("replay_onboarding", true),
+                )
+            },
+            modifier = Modifier.fillMaxWidth().heightIn(min = AppSizes.MinimumTouchTarget),
+        ) {
+            Text(stringResource(R.string.about_reinstall), modifier = Modifier.weight(1f))
         }
     }
     AboutSection(title = stringResource(R.string.about_data_and_source)) {

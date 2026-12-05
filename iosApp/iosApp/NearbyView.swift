@@ -1,5 +1,4 @@
 import MapKit
-import RecipeComposeShared
 import SwiftUI
 
 /// Renders the shared Nearby state and opens restaurant locations in MapKit.
@@ -7,43 +6,42 @@ import SwiftUI
 /// - Author: Stefan Bayne
 /// - Since: 2026-12-04
 struct NearbyView: View {
-    @EnvironmentObject private var model: RecipeModel
-    @State private var locationQuery = ""
+    @EnvironmentObject private var model: RecipeViewModel
 
     var body: some View {
         Group {
             if let state = model.nearby {
                 switch state.searchArea {
-                case is YelpSearchAreaCurrentLocation, is YelpSearchAreaNamedLocation:
+                case .currentLocation, .namedLocation:
                     results(state)
-                case is YelpSearchAreaRestoringPreference:
-                    loading("Loading nearby preferences")
-                case is YelpSearchAreaResolvingCurrentLocation:
+                case .restoringPreference:
+                    loading("Following the crumbs…")
+                case .resolvingCurrentLocation:
                     loading("Finding shops near you…")
-                case is YelpSearchAreaPermissionRequired:
+                case .permissionRequired:
                     locationForm(
                         title: "Find shops near you",
                         message: "Allow location access to load shops near your current area. Approximate location works too.",
                         actionTitle: "App settings",
-                        action: model.services.openLocationSettings
+                        action: model.openLocationSettings
                     )
-                case is YelpSearchAreaLocationUnavailable:
+                case .locationUnavailable:
                     locationForm(
                         title: "Location unavailable",
                         message: "We couldn’t determine your current location. Try again or search using a city or ZIP code.",
                         actionTitle: "Try again",
-                        action: model.services.useCurrentLocation
+                        action: model.useCurrentLocation
                     )
-                default:
+                case .locationChoiceRequired:
                     locationForm(
                         title: "Find shops near you",
                         message: "Use your current location or search by city or ZIP code. Location access is requested only when you choose it.",
                         actionTitle: "Use my location",
-                        action: model.services.useCurrentLocation
+                        action: model.useCurrentLocation
                     )
                 }
             } else {
-                loading("Loading nearby preferences")
+                loading("Following the crumbs…")
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -82,7 +80,7 @@ struct NearbyView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .multilineTextAlignment(.leading)
 
-                    TextField("City or ZIP code", text: $locationQuery)
+                    TextField("City or ZIP code", text: $model.locationQuery)
                         .textFieldStyle(.roundedBorder)
                         .textContentType(.addressCity)
                         .submitLabel(.search)
@@ -91,7 +89,7 @@ struct NearbyView: View {
                         Text("Search this area").frame(minHeight: 44)
                     }
                     .buttonStyle(.borderless)
-                    .disabled(locationQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .disabled(!model.canSearchLocation)
                 }
                 .padding(20)
                 .background(Color.recipeCard, in: RoundedRectangle(cornerRadius: 20))
@@ -102,8 +100,9 @@ struct NearbyView: View {
         }
     }
 
-    private func results(_ state: YelpUiState) -> some View {
-        let area = (state.searchArea as? YelpSearchAreaNamedLocation)?.value
+    private func results(_ state: NearbyUiState) -> some View {
+        let area: String?
+        if case let .namedLocation(name) = state.searchArea { area = name } else { area = nil }
         return VStack(spacing: 0) {
             HStack {
                 if let area {
@@ -123,7 +122,7 @@ struct NearbyView: View {
             } else if let error = state.error {
                 VStack(spacing: 12) {
                     Text("Unable to load shops").font(.title3.bold())
-                    RetryView(message: error, retry: model.services.retryNearby)
+                    RetryView(message: error, retry: model.retryNearby)
                 }
                 .padding(20)
                 .frame(maxHeight: .infinity)
@@ -149,18 +148,14 @@ struct NearbyView: View {
     }
 
     private func searchArea() {
-        model.services.searchLocation(query: locationQuery)
+        model.searchLocation()
     }
 }
 
 private struct RestaurantRow: View {
-    let shop: YelpShop
+    let shop: RestaurantUiModel
 
-    private var address: String {
-        [shop.location.address1, shop.location.city, shop.location.state]
-            .filter { !$0.isEmpty }
-            .joined(separator: ", ")
-    }
+    private var address: String { shop.address }
 
     var body: some View {
         HStack(spacing: 14) {
@@ -169,13 +164,13 @@ private struct RestaurantRow: View {
                 .clipShape(RoundedRectangle(cornerRadius: 12))
             VStack(alignment: .leading, spacing: 4) {
                 Text(shop.name).font(.headline)
-                let style = shop.displayRestaurantStyle()
+                let style = shop.style
                 if !style.isEmpty { Text(style).font(.subheadline) }
-                Label(shop.displayRating(), systemImage: "star.fill")
+                Label(shop.rating, systemImage: "star.fill")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Color.recipeAccent)
                 if !address.isEmpty { Text(address).foregroundStyle(.secondary) }
-                let phone = shop.displayPhoneNumber()
+                let phone = shop.phone
                 if !phone.isEmpty { Text(phone).foregroundStyle(.secondary) }
             }
             .font(.subheadline)
@@ -185,11 +180,11 @@ private struct RestaurantRow: View {
 }
 
 private struct RestaurantMapView: View {
-    let shop: YelpShop
+    let shop: RestaurantUiModel
     @State private var selectedCoordinate: CLLocationCoordinate2D?
 
     private var coordinate: CLLocationCoordinate2D {
-        CLLocationCoordinate2D(latitude: shop.coordinates.latitude, longitude: shop.coordinates.longitude)
+        CLLocationCoordinate2D(latitude: shop.latitude, longitude: shop.longitude)
     }
 
     private var hasLocation: Bool {

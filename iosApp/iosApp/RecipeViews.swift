@@ -1,5 +1,4 @@
 import ImageIO
-import RecipeComposeShared
 import SwiftUI
 import UIKit
 
@@ -21,7 +20,7 @@ private enum ExploreType {
 
 /// Connects the country trail, country picker, and featured crumb.
 struct ExploreView: View {
-    @EnvironmentObject private var model: RecipeModel
+    @EnvironmentObject private var model: RecipeViewModel
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -31,7 +30,7 @@ struct ExploreView: View {
     @Binding var path: [ExploreDestination]
 
     private var collected: [String] { model.exploredCountries }
-    private var goal: Int { Int(model.services.cuisineTrailGoal) }
+    private var goal: Int { model.cuisineTrailGoal }
     private var completedRounds: Int { collected.count / goal }
     private var showingMilestone: Bool { seenRounds.map { $0 < completedRounds } ?? false }
     private var catalogComplete: Bool {
@@ -42,8 +41,8 @@ struct ExploreView: View {
         let size = showingMilestone || (catalogComplete && remaining == 0) ? goal : remaining
         return Array(collected.suffix(size))
     }
-    private var stops: [OriginShortcut] {
-        model.services.trailStops(countries: model.origins.value, explored: collected, round: roundStamps)
+    private var stops: [TrailStopUiModel] {
+        model.trailStops(countries: model.origins.value, explored: collected, round: roundStamps)
     }
 
     var body: some View {
@@ -64,7 +63,7 @@ struct ExploreView: View {
         .accessibilityHidden(!initialLoadComplete)
         .overlay {
             if !initialLoadComplete {
-                CrumbLoadingIndicator(label: "Loading Crumbtrail", size: 44)
+                CrumbLoadingIndicator(label: "Following the crumbs…", size: 44)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .background(Color.recipeBackground)
             }
@@ -87,14 +86,14 @@ struct ExploreView: View {
                 if let meal = model.featured.value { FeaturedDishView(initialMeal: meal) }
             case .countries:
                 CountriesView(countries: model.origins.value, loading: model.origins.loading,
-                              stamped: Set(roundStamps), onRetry: model.services.retryOrigins)
+                              stamped: Set(roundStamps), onRetry: model.retryOrigins)
             case .visitedCountries:
                 CountriesView(countries: Array(collected.reversed()), loading: model.trailStamps == nil,
                               stamped: Set(collected), visitedOnly: true)
             case .country(let country):
-                OriginRecipesView(origin: country)
+                OriginRecipesView(origin: country, viewModel: model.makeOriginRecipesViewModel(origin: country))
             case .crumb(let id, let country):
-                OriginRecipeView(mealId: id, origin: country)
+                OriginRecipeView(origin: country, viewModel: model.makeRecipeDetailsViewModel(id: id, origin: country))
             }
         }
         .task(id: path.isEmpty ? model.trailStamps?.count : nil) { await advanceRound() }
@@ -138,7 +137,7 @@ struct ExploreView: View {
 
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                Text("Crumb trail")
+                Text("Crumbtrail")
                     .font(ExploreType.headline)
                     .accessibilityAddTraits(.isHeader)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -221,9 +220,9 @@ struct ExploreView: View {
             }
 
             if origins.loading {
-                CrumbLoadingIndicator(label: "Loading countries", showsLabel: true)
+                CrumbLoadingIndicator(label: "Following the crumbs…", showsLabel: true)
             } else if origins.value.isEmpty {
-                RetryView(message: "Couldn’t load countries.", retry: model.services.retryOrigins)
+                RetryView(message: "Couldn’t load countries.", retry: model.retryOrigins)
             } else {
                 LazyVGrid(columns: columns, spacing: 8) {
                     ForEach(shortcuts, id: \.country) { shortcut in
@@ -280,7 +279,7 @@ struct ExploreView: View {
                 if state.loading {
                     CrumbLoadingIndicator(label: "Finding another crumb").frame(width: 100, height: 44)
                 } else if state.value != nil {
-                    Button(action: model.services.refreshFeatured) {
+                    Button(action: model.refreshFeatured) {
                         Label("Surprise me", systemImage: "arrow.clockwise")
                             .font(ExploreType.label)
                             .frame(minHeight: 44)
@@ -299,7 +298,7 @@ struct ExploreView: View {
             if !state.loading && (state.value == nil || state.error != nil) {
                 Text("Couldn’t find a new crumb.").font(ExploreType.body).foregroundStyle(.secondary)
                 if state.value == nil {
-                    Button("Try again", action: model.services.refreshFeatured)
+                    Button("Try again", action: model.refreshFeatured)
                         .frame(minHeight: 44)
                 }
             }
@@ -322,7 +321,7 @@ struct ExploreView: View {
         }
     }
 
-    private func featuredCard(_ meal: MealDetails) -> some View {
+    private func featuredCard(_ meal: MealUiModel) -> some View {
         let metadata = [meal.category, meal.origin]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
@@ -383,7 +382,7 @@ private struct CountriesView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 8) {
                 if loading {
-                    CrumbLoadingIndicator(label: "Loading countries", showsLabel: true)
+                    CrumbLoadingIndicator(label: "Following the crumbs…", showsLabel: true)
                 } else if countries.isEmpty {
                     if let onRetry {
                         RetryView(message: "Couldn’t load countries.", retry: onRetry)
@@ -460,21 +459,17 @@ private struct RecipeBrowseRow: View {
 }
 
 private struct OriginRecipesView: View {
-    @EnvironmentObject private var model: RecipeModel
-    @State private var meals = RecipeModel.LoadState(value: [MealSummary]())
-    @State private var attempt = 0
     let origin: String
+    @StateObject var viewModel: OriginRecipesViewModel
+    private var meals: ScreenLoadState<[MealSummaryUiModel]> { viewModel.state }
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 12) {
                 if meals.loading {
-                    CrumbLoadingIndicator(label: "Loading recipes", showsLabel: true).frame(maxWidth: .infinity).padding(24)
+                    CrumbLoadingIndicator(label: "Following the crumbs…", showsLabel: true).frame(maxWidth: .infinity).padding(24)
                 } else if let error = meals.error {
-                    RetryView(message: error) {
-                        meals.loading = true
-                        attempt += 1
-                    }
+                    RetryView(message: error, retry: viewModel.retry)
                     .frame(maxWidth: .infinity)
                 } else if meals.value.isEmpty {
                     EmptyMessage(icon: "book", title: "No crumbs here yet", detail: "Try another country.")
@@ -497,24 +492,14 @@ private struct OriginRecipesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .recipeNavigationBar()
         .toolbar(.hidden, for: .tabBar)
-        .task(id: attempt) {
-            guard meals.loading else { return }
-            let result = try? await model.services.originMeals(origin: origin)
-            guard !Task.isCancelled else { return }
-            meals = RecipeModel.LoadState(
-                value: result?.meals ?? [], loading: false,
-                error: result == nil ? "Couldn’t load recipes from this country." : result?.error
-            )
-        }
+        .task(id: viewModel.requestRevision) { await viewModel.load() }
     }
 }
 
 private struct OriginRecipeView: View {
-    @EnvironmentObject private var model: RecipeModel
-    @State private var result = RecipeModel.LoadState<MealDetails?>(value: nil)
-    @State private var attempt = 0
-    let mealId: String
     let origin: String
+    @StateObject var viewModel: RecipeDetailsViewModel
+    private var result: ScreenLoadState<MealUiModel?> { viewModel.state }
 
     var body: some View {
         Group {
@@ -523,12 +508,9 @@ private struct OriginRecipeView: View {
             } else {
                 Group {
                     if result.loading {
-                        CrumbLoadingIndicator(label: "Loading recipe", showsLabel: true)
+                        CrumbLoadingIndicator(label: "Following the crumbs…", showsLabel: true)
                     } else {
-                        RetryView(message: result.error ?? "This recipe is unavailable.") {
-                            result.loading = true
-                            attempt += 1
-                        }
+                        RetryView(message: result.error ?? "This recipe is unavailable.", retry: viewModel.retry)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -539,26 +521,20 @@ private struct OriginRecipeView: View {
         }
         .background(Color.recipeBackground)
         .toolbar(.hidden, for: .tabBar)
-        .task(id: attempt) {
-            guard result.loading else { return }
-            let response = try? await model.services.mealDetails(id: mealId)
-            guard !Task.isCancelled else { return }
-            result = RecipeModel.LoadState(value: response?.meal, loading: false, error: response?.error)
-            if response?.meal != nil { model.services.stampCountry(country: origin) }
-        }
+        .task(id: viewModel.requestRevision) { await viewModel.load() }
     }
 }
 
 struct DishSearchView: View {
-    @EnvironmentObject private var model: RecipeModel
+    @EnvironmentObject private var model: RecipeViewModel
     @ScaledMetric(relativeTo: .body) private var tileWidth = 106.0
 
     var body: some View {
         ScrollView {
             if model.search.loading {
-                CrumbLoadingIndicator(label: "Loading dishes", showsLabel: true).padding(32)
+                CrumbLoadingIndicator(label: "Following the crumbs…", showsLabel: true).padding(32)
             } else if let error = model.search.error {
-                RetryView(message: error, retry: model.services.retrySearch).padding(24)
+                RetryView(message: error, retry: model.retrySearch).padding(24)
             } else if model.search.value.isEmpty {
                 EmptyMessage(icon: "magnifyingglass", title: "No crumbs found",
                              detail: "Try another dish name.").padding(24)
@@ -591,16 +567,16 @@ struct DishSearchView: View {
 }
 
 struct SavedDishesView: View {
-    @EnvironmentObject private var model: RecipeModel
+    @EnvironmentObject private var model: RecipeViewModel
     let onShowHelp: () -> Void
 
     var body: some View {
         Group {
             if model.saved.loading {
-                CrumbLoadingIndicator(label: "Loading saved dishes", showsLabel: true).frame(maxWidth: .infinity, maxHeight: .infinity)
+                CrumbLoadingIndicator(label: "Following the crumbs…", showsLabel: true).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if model.saved.value.isEmpty {
                 if let error = model.saved.error {
-                    RetryView(message: error, retry: model.services.retrySaved)
+                    RetryView(message: error, retry: model.retrySaved)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
                     EmptyMessage(icon: "heart", title: "No saved crumbs yet",
@@ -611,7 +587,7 @@ struct SavedDishesView: View {
             } else {
                 List {
                     if let error = model.saved.error {
-                        RetryView(message: error, retry: model.services.retrySaved)
+                        RetryView(message: error, retry: model.retrySaved)
                     }
                     Section {
                         ForEach(model.saved.value, id: \.id) { meal in
@@ -637,7 +613,7 @@ struct SavedDishesView: View {
                             }
                             .swipeActions(edge: .trailing) {
                                 Button(role: .destructive) {
-                                    model.services.removeDish(meal: meal)
+                                    model.removeDish(meal: meal)
                                 } label: {
                                     Label("Remove", systemImage: "trash")
                                 }
@@ -665,28 +641,28 @@ struct SavedDishesView: View {
 }
 
 private struct SavedDishDestination: Hashable {
-    let meal: MealDetails
+    let meal: MealUiModel
 
     static func == (lhs: Self, rhs: Self) -> Bool { lhs.meal.id == rhs.meal.id }
     func hash(into hasher: inout Hasher) { hasher.combine(meal.id) }
 }
 
 private struct FeaturedDishView: View {
-    @EnvironmentObject private var model: RecipeModel
-    let initialMeal: MealDetails
+    @EnvironmentObject private var model: RecipeViewModel
+    let initialMeal: MealUiModel
 
     var body: some View {
         let meal = model.featured.value ?? initialMeal
-        let country = model.origins.value.first { $0.caseInsensitiveCompare(meal.origin) == .orderedSame }
+        let country = model.featuredCountry(for: meal)
         DishDetailsView(
             meal: meal,
-            onRefresh: model.services.refreshFeatured,
+            onRefresh: model.refreshFeatured,
             refreshing: model.featured.loading,
             refreshError: model.featured.error,
             trailCountry: country
         )
         .task(id: country) {
-            if let country { model.services.stampCountry(country: country) }
+            model.recordFeaturedDiscovery(meal: meal)
         }
     }
 }
@@ -729,14 +705,14 @@ private struct TrailStampBanner: View {
 }
 
 private struct DishDetailsView: View {
-    @EnvironmentObject private var model: RecipeModel
+    @EnvironmentObject private var model: RecipeViewModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var colorScheme
     @State private var showingAlreadySaved = false
     @State private var saveRequestedFor: String?
     @State private var removeFailed = false
 
-    let meal: MealDetails
+    let meal: MealUiModel
     var fromSaved = false
     var onRefresh: (() -> Void)? = nil
     var refreshing = false
@@ -872,8 +848,8 @@ private struct DishDetailsView: View {
     private var removeButton: some View {
         Button(role: .destructive) {
             removeFailed = false
-            model.services.removeDishWithFeedback(meal: meal) { removed in
-                if removed.boolValue {
+            model.removeDishWithFeedback(meal: meal) { removed in
+                if removed {
                     dismiss()
                 } else {
                     removeFailed = true
@@ -893,14 +869,14 @@ private struct DishDetailsView: View {
     private func refreshButton(action: @escaping () -> Void) -> some View {
         Button(action: action) {
             if refreshing {
-                CrumbLoadingIndicator(label: "Loading another dish", size: 16)
+                CrumbLoadingIndicator(label: "Following the crumbs…", size: 16)
             } else {
                 Image(systemName: "arrow.clockwise")
                     .font(.subheadline.weight(.semibold))
             }
         }
         .disabled(refreshing)
-        .accessibilityLabel(refreshing ? "Loading another dish" : "Another dish")
+        .accessibilityLabel(refreshing ? "Following the crumbs…" : "Another dish")
     }
 
     @ViewBuilder private var mealMetadata: some View {
@@ -993,7 +969,7 @@ private struct DishDetailsView: View {
             showingAlreadySaved = true
         } else {
             saveRequestedFor = meal.id
-            model.services.saveDish(meal: meal)
+            model.saveDish(meal: meal)
         }
     }
 }

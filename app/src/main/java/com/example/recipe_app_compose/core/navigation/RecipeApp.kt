@@ -62,6 +62,7 @@ fun RecipeApp(
     recipeViewModel: RecipeViewModel,
     modifier: Modifier,
     toolbarPadding: PaddingValues,
+    initialLoadEnabled: Boolean = true,
 ) {
     val selection: RecipeNavigationSelection = koinInject()
     val origins by recipeViewModel.origins.collectAsStateWithLifecycle(
@@ -87,6 +88,7 @@ fun RecipeApp(
             route = CategoryScreen.RecipeScreen.route
         ) {
             RecipeScreen(
+                initialLoadEnabled = initialLoadEnabled,
                 origins = origins,
                 exploredCountries = exploredCountries,
                 featuredMealState = featuredMealState,

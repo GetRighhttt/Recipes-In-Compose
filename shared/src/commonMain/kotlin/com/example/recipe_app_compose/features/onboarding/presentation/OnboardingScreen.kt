@@ -44,13 +44,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.recipe_app_compose.shared.generated.resources.Res
 import com.example.recipe_app_compose.shared.generated.resources.action_check
 import com.example.recipe_app_compose.shared.generated.resources.action_chevron_forward
-import com.example.recipe_app_compose.shared.generated.resources.action_refresh
+import com.example.recipe_app_compose.shared.generated.resources.action_shuffle
+import com.example.recipe_app_compose.shared.generated.resources.action_book
 import com.example.recipe_app_compose.shared.generated.resources.crumb_mark
 import com.example.recipe_app_compose.shared.generated.resources.cuisine_trail
 import com.example.recipe_app_compose.shared.generated.resources.cuisine_trail_stamp_collected
@@ -139,9 +141,10 @@ fun OnboardingScreen(onFinished: () -> Unit, modifier: Modifier = Modifier) {
                     verticalAlignment = Alignment.CenterVertically) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Image(painterResource(Res.drawable.crumb_mark), null, Modifier.size(22.dp))
-                        Text(stringResource(Res.string.onboarding_brand), style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(Res.string.onboarding_brand),
+                            style = MaterialTheme.typography.titleLarge.copy(fontSize = 16.sp, lineHeight = 21.sp))
                     }
-                    if (!last) TextButton(onClick = onFinished) { Text(stringResource(Res.string.skip)) }
+                    if (!last) TextButton(onClick = onFinished) { Text(stringResource(Res.string.skip), fontSize = 15.sp, fontWeight = FontWeight.Normal) }
                 }
                 HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.Top) { index ->
                     OnboardingSlide(pages[index])
@@ -151,7 +154,7 @@ fun OnboardingScreen(onFinished: () -> Unit, modifier: Modifier = Modifier) {
                     TextButton(onClick = { show(current - 1) }, enabled = current > 0,
                         modifier = Modifier.alpha(if (current > 0) 1f else 0f)
                             .then(if (current == 0) Modifier.clearAndSetSemantics {} else Modifier)) {
-                        Text(stringResource(Res.string.onboarding_back))
+                        Text(stringResource(Res.string.onboarding_back), fontSize = 15.sp, fontWeight = FontWeight.Normal)
                     }
                     Row {
                         pages.forEachIndexed { index, _ ->
@@ -174,7 +177,7 @@ fun OnboardingScreen(onFinished: () -> Unit, modifier: Modifier = Modifier) {
                     colors = ButtonDefaults.buttonColors(contentColor = if (dark) Color(0xFF521A12) else Color.White)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(stringResource(if (last) Res.string.onboarding_start else Res.string.next),
-                            fontSize = 17.sp)
+                            fontSize = 15.sp)
                         Icon(painterResource(Res.drawable.action_chevron_forward), null, Modifier.size(18.dp))
                     }
                 }
@@ -191,11 +194,11 @@ private fun OnboardingSlide(page: Page) {
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(top = 12.dp, bottom = 12.dp),
     ) {
         Text(stringResource(page.eyebrow).uppercase(), color = colors.primary,
-            style = type.labelMedium.copy(letterSpacing = 1.2.sp))
+            style = type.labelMedium.copy(fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = 0.9.sp))
         Text(stringResource(page.title), modifier = Modifier.padding(top = 6.dp).semantics { heading() },
-            style = type.headlineMedium.copy(fontSize = 30.sp, lineHeight = 34.sp))
+            style = type.headlineMedium.copy(fontSize = 26.sp, lineHeight = 30.sp))
         Text(stringResource(page.description), modifier = Modifier.padding(top = 10.dp),
-            style = type.bodyLarge, color = colors.onSurfaceVariant)
+            style = type.bodyLarge.copy(fontSize = 13.sp, lineHeight = 19.sp), color = colors.onSurfaceVariant)
         Box(Modifier.fillMaxWidth().padding(top = 22.dp).heightIn(min = 242.dp),
             contentAlignment = Alignment.Center) {
             when (page) {
@@ -207,11 +210,11 @@ private fun OnboardingSlide(page: Page) {
         Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             Icon(painterResource(when (page) {
-                Page.Discover -> Res.drawable.action_refresh
-                Page.Collect -> Res.drawable.action_check
+                Page.Discover -> Res.drawable.action_shuffle
+                Page.Collect -> Res.drawable.action_book
                 Page.Save -> Res.drawable.onboarding_nearby
             }), null, Modifier.size(18.dp), tint = colors.primary)
-            Text(stringResource(page.tip), style = type.bodyLarge, color = colors.onSurfaceVariant)
+            Text(stringResource(page.tip), style = type.bodyLarge.copy(fontSize = 13.sp, lineHeight = 19.sp), color = colors.onSurfaceVariant)
         }
     }
 }
@@ -231,11 +234,14 @@ private fun Passport() {
     val ink = colors.onSurface
     Surface(shape = RoundedCornerShape(20.dp), color = paper, contentColor = ink) {
         Column(Modifier.fillMaxWidth().padding(10.dp)
-            .border(1.dp, ink.copy(alpha = .22f), RoundedCornerShape(13.dp)).padding(12.dp)) {
+            .border(1.dp, ink.copy(alpha = .15f), RoundedCornerShape(13.dp)).padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(Res.string.onboarding_passport).uppercase(), style = MaterialTheme.typography.labelMedium)
-                Icon(painterResource(Res.drawable.metadata_public), null, Modifier.size(18.dp))
+                Text(stringResource(Res.string.onboarding_passport).uppercase(),
+                    modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp, lineHeight = 14.sp, letterSpacing = 0.8.sp))
+                Icon(painterResource(Res.drawable.metadata_public), null, Modifier.size(16.dp))
             }
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 flags.forEachIndexed { index, flag ->
@@ -243,18 +249,20 @@ private fun Passport() {
                     Column(
                         Modifier.weight(1f).rotate(listOf(-7f, 3f, 8f)[index])
                             .background(if (index == 0) colors.surfaceContainerLow else paper, shape)
-                            .border(1.dp, ink.copy(alpha = .45f), shape).padding(vertical = 12.dp, horizontal = 3.dp),
+                            .border(1.dp, ink.copy(alpha = .3f), shape).padding(vertical = 12.dp, horizontal = 3.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Text(flag, fontSize = 22.sp, modifier = Modifier.clearAndSetSemantics {})
-                        Text(stringResource(stampCountries[index]), style = MaterialTheme.typography.labelMedium,
+                        Text(flag, fontSize = 20.sp, modifier = Modifier.clearAndSetSemantics {})
+                        Text(stringResource(stampCountries[index]),
+                            style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp, lineHeight = 14.sp),
                             color = if (index == 0) colors.onSurface else ink, textAlign = TextAlign.Center)
                     }
                 }
             }
             HorizontalDivider(color = ink.copy(alpha = .22f))
-            Text(stringResource(Res.string.onboarding_destinations), Modifier.padding(top = 8.dp),
-                style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(Res.string.onboarding_destinations),
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Normal),
+                color = colors.onSurfaceVariant)
         }
     }
 }
@@ -267,8 +275,10 @@ private fun StampSheet() {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(Res.string.cuisine_trail), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp))
-                Text(stringResource(Res.string.onboarding_example_progress), style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(Res.string.cuisine_trail), Modifier.weight(1f), style = MaterialTheme.typography.titleLarge.copy(fontSize = 15.sp))
+                Text(stringResource(Res.string.onboarding_example_progress),
+                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Normal),
+                    color = colors.onSurfaceVariant)
             }
             repeat(2) { row ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -279,9 +289,12 @@ private fun StampSheet() {
                             .border(1.dp, if (index == 0) colors.primary else colors.outlineVariant, CircleShape)
                             .padding(vertical = 7.dp, horizontal = 3.dp),
                             horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(if (index == 0) flags[0] else "+", color = colors.primary, fontSize = 19.sp,
+                            Text(if (index == 0) flags[0] else "+",
+                                color = if (index == 0) colors.primary else colors.onSurfaceVariant, fontSize = 17.sp,
                                 modifier = Modifier.clearAndSetSemantics {})
-                            Text(stringResource(stampCountries[index]), style = MaterialTheme.typography.labelMedium,
+                            Text(stringResource(stampCountries[index]),
+                                style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Normal),
+                                color = if (index == 0) colors.primary else colors.onSurfaceVariant,
                                 textAlign = TextAlign.Center)
                         }
                     }
@@ -293,7 +306,7 @@ private fun StampSheet() {
                 verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(Res.drawable.action_check), null, Modifier.size(15.dp), tint = colors.primary)
                 Text(stringResource(Res.string.cuisine_trail_stamp_collected, stringResource(stampCountries[0])),
-                    color = colors.primary, style = MaterialTheme.typography.labelLarge)
+                    color = colors.primary, style = MaterialTheme.typography.labelLarge.copy(fontSize = 11.sp, lineHeight = 16.sp))
             }
         }
     }
@@ -311,16 +324,20 @@ private fun RecipeCard() {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(Res.string.onboarding_recipe_origin).uppercase(), style = MaterialTheme.typography.labelMedium)
+                    Text(stringResource(Res.string.onboarding_recipe_origin).uppercase(),
+                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp, lineHeight = 14.sp))
                     Icon(painterResource(Res.drawable.onboarding_save), null, Modifier.size(20.dp), tint = colors.primary)
                 }
                 Box(Modifier.align(Alignment.CenterHorizontally).size(104.dp)
                     .background(paper, CircleShape), contentAlignment = Alignment.Center) {
                     Text("🍝", fontSize = 58.sp, modifier = Modifier.clearAndSetSemantics {})
                 }
-                Text(stringResource(Res.string.onboarding_recipe_name), style = MaterialTheme.typography.titleLarge.copy(fontSize = 17.sp))
-                Text(stringResource(Res.string.onboarding_saved_note), color = colors.primary,
-                    style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(Res.string.onboarding_recipe_name), style = MaterialTheme.typography.titleLarge.copy(fontSize = 15.sp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(Res.drawable.action_check), null, Modifier.size(15.dp), tint = colors.primary)
+                    Text(stringResource(Res.string.onboarding_saved_note), color = colors.primary,
+                        style = MaterialTheme.typography.labelLarge.copy(fontSize = 11.sp, lineHeight = 16.sp))
+                }
             }
         }
     }

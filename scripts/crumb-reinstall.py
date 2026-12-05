@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and cleanly reinstall Crumbtrail on physical Android and iOS devices."""
+"""Cold launch Crumbtrail into onboarding on physical Android and iOS devices."""
 
 import argparse
 import json
@@ -64,65 +64,58 @@ def choose_device(devices, requested, option, platform):
     return devices[0]
 
 
-def prepare_android(args, build_folder):
+def replay_android(args):
     adb = shutil.which("adb")
     if not adb:
         adb = str(Path.home() / "Library/Android/sdk/platform-tools/adb")
     if not Path(adb).is_file():
         raise RuntimeError("adb wasn't found. Add Android SDK platform-tools to PATH.")
     device = select_android(adb, args.android_device)
-    run([PROJECT / "gradlew", ":app:assembleDebug", "--max-workers=2"])
-    apk = build_folder / "crumbtrail.apk"
-    shutil.copy2(PROJECT / "app/build/outputs/apk/debug/app-debug.apk", apk)
-    return adb, device, apk
-
-
-def prepare_ios(args):
-    device = select_ios(args.ios_device)
-    run([
-        "xcodebuild", "-project", PROJECT / "iosApp/iosApp.xcodeproj",
-        "-scheme", "iosApp", "-configuration", "Debug",
-        "-destination", f"id={device}", "-derivedDataPath", args.ios_build_dir,
-        "-allowProvisioningUpdates", "-jobs", "2", "build",
-    ])
-    app = args.ios_build_dir / "Build/Products/Debug-iphoneos/iosApp.app"
-    if not app.is_dir():
-        raise RuntimeError(f"Built iOS app wasn't found at {app}")
-    apps = device_json(["device", "info", "apps", "--device", device])["apps"]
-    installed = any(app.get("bundleIdentifier") == IOS_BUNDLE for app in apps)
-    return device, app, installed
-
-
-def reinstall_android(prepared):
-    adb, device, apk = prepared
     command = [adb, "-s", device]
-    installed = run([*command, "shell", "pm", "path", ANDROID_PACKAGE], capture=True)
-    if "package:" in installed:
-        run([*command, "uninstall", ANDROID_PACKAGE])
-    run([*command, "install", apk])
-    run([*command, "shell", "am", "start", "-n", f"{ANDROID_PACKAGE}/.SplashScreenActivity"])
-    print("Android is ready. Onboarding starts on launch.", flush=True)
+    if args.build:
+        run([PROJECT / "gradlew", ":app:assembleDebug", "--max-workers=2"])
+        run([*command, "install", "-r", PROJECT / "app/build/outputs/apk/debug/app-debug.apk"])
+    run([*command, "shell", "am", "force-stop", ANDROID_PACKAGE])
+    run([
+        *command, "shell", "am", "start", "-n",
+        f"{ANDROID_PACKAGE}/.SplashScreenActivity",
+        "--ez", "replay_onboarding", "true",
+    ])
+    print("Android cold launched into onboarding.", flush=True)
 
 
-def reinstall_ios(prepared):
-    device, app, installed = prepared
-    if installed:
-        run(["xcrun", "devicectl", "device", "uninstall", "app", "--device", device, IOS_BUNDLE])
-    run(["xcrun", "devicectl", "device", "install", "app", "--device", device, app])
-    run(["xcrun", "devicectl", "device", "process", "launch", "--device", device, IOS_BUNDLE])
-    print("iPhone is ready. Onboarding starts on launch.", flush=True)
+def replay_ios(args):
+    device = select_ios(args.ios_device)
+    if args.build:
+        run([
+            "xcodebuild", "-project", PROJECT / "iosApp/iosApp.xcodeproj",
+            "-scheme", "iosApp", "-configuration", "Debug",
+            "-destination", f"id={device}", "-derivedDataPath", args.ios_build_dir,
+            "-allowProvisioningUpdates", "-jobs", "2", "build",
+        ])
+        app = args.ios_build_dir / "Build/Products/Debug-iphoneos/iosApp.app"
+        if not app.is_dir():
+            raise RuntimeError(f"Built iOS app wasn't found at {app}")
+        run(["xcrun", "devicectl", "device", "install", "app", "--device", device, app])
+    run([
+        "xcrun", "devicectl", "device", "process", "launch",
+        "--device", device, "--terminate-existing", IOS_BUNDLE, "--replay-onboarding",
+    ])
+    print("iPhone cold launched into onboarding.", flush=True)
 
 
 def main():
     global PROJECT
     parser = argparse.ArgumentParser(
-        description="Build, delete, reinstall, and open Crumbtrail for fresh onboarding. "
-        "Deletes the selected app's saved dishes, stamps, and preferences.",
-        epilog="Examples: crumb-reinstall android | crumb-reinstall ios | crumb-reinstall both\n"
-        "Unlock your phones first. 'mac' is an alias for the iPhone build from this Mac.",
+        description="Stop and cold launch Crumbtrail to replay onboarding. "
+        "Saved dishes, stamps, and preferences stay available.",
+        epilog="Examples: crumb-onboarding android | crumb-onboarding ios | crumb-onboarding both\n"
+        "Unlock your phones first. Requires a debug build with replay support.\n"
+        "Use --build to update the installed app in place first. 'mac' is an alias for 'ios'.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     parser.add_argument("platform", choices=["android", "ios", "mac", "both"])
+    parser.add_argument("--build", action="store_true", help="build and update the app in place before replay")
     parser.add_argument("--android-device", help="adb device serial when multiple phones are connected")
     parser.add_argument("--ios-device", help="physical iPhone UDID when multiple phones are paired")
     parser.add_argument("--project", type=Path, default=PROJECT, help="RecipeCompose checkout")
@@ -134,25 +127,20 @@ def main():
     args = parser.parse_args()
     PROJECT = args.project.expanduser().resolve()
     args.ios_build_dir = args.ios_build_dir.expanduser().resolve()
-    if not (PROJECT / "gradlew").is_file():
+    if args.build and not (PROJECT / "gradlew").is_file():
         parser.error(f"No RecipeCompose checkout at {PROJECT}")
-    print("Clean reinstall will delete Crumbtrail data on the selected devices.", flush=True)
-    with tempfile.TemporaryDirectory(prefix="crumb-reinstall-") as folder:
-        android = prepare_android(args, Path(folder)) if args.platform in ("android", "both") else None
-        ios = prepare_ios(args) if args.platform in ("ios", "mac", "both") else None
-        # Finish all requested builds before removing either installed app.
-        if android:
-            reinstall_android(android)
-        if ios:
-            reinstall_ios(ios)
+    if args.platform in ("android", "both"):
+        replay_android(args)
+    if args.platform in ("ios", "mac", "both"):
+        replay_ios(args)
 
 
 if __name__ == "__main__":
     try:
         main()
     except (RuntimeError, subprocess.CalledProcessError, OSError, KeyError) as error:
-        print(f"Clean reinstall stopped: {error}", file=sys.stderr)
+        print(f"Onboarding replay stopped: {error}", file=sys.stderr)
         sys.exit(1)
     except KeyboardInterrupt:
-        print("\nClean reinstall interrupted.", file=sys.stderr)
+        print("\nOnboarding replay interrupted.", file=sys.stderr)
         sys.exit(130)

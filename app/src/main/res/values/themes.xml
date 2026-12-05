@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Recipe_App_Compose" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.Recipe_App_Compose" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FCF7F2</item>
+    </style>
 </resources>

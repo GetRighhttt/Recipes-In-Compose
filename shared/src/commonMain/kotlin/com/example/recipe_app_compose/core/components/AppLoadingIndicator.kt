@@ -20,10 +20,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.graphicsLayer
 import com.example.recipe_app_compose.shared.generated.resources.Res
 import com.example.recipe_app_compose.shared.generated.resources.crumb_mark
+import com.example.recipe_app_compose.shared.generated.resources.following_crumbs
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
+/**
+ * Renders crumb progress feedback and respects the system motion setting.
+ *
+ * @author Stefan Bayne
+ * @since 2026-12-04
+ */
 const val LoadingDotDimAlpha = 0.36f
 private const val DotCount = 3
 private const val DotStepMillis = 130L
@@ -45,7 +53,7 @@ fun AppLoadingIndicator(
     }
     Image(
         painter = painterResource(Res.drawable.crumb_mark),
-        contentDescription = null,
+        contentDescription = stringResource(Res.string.following_crumbs),
         modifier = modifier
             .size(size)
             .semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate }

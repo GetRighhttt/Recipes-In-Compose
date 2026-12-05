@@ -95,7 +95,7 @@ fun RecipeComposeSplashScreen(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    color = androidx.compose.ui.graphics.Color.Transparent,
                     modifier = Modifier.size(AppSpacing.ExtraLarge * 3),
                 ) {
                     Box(contentAlignment = Alignment.Center) {

@@ -10,7 +10,7 @@ private let appDisplayName = Bundle.main.object(forInfoDictionaryKey: "CFBundleD
 /// - Author: Stefan Bayne
 /// - Since: 2026-08-22
 struct ContentView: View {
-    @StateObject private var model = RecipeModel()
+    @StateObject private var model = RecipeViewModel(services: IosRecipeServices())
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -18,17 +18,24 @@ struct ContentView: View {
             Color.recipeBackground.ignoresSafeArea()
 
             switch model.startup {
-            case .splash:
-                BrandScreen(
-                    title: appDisplayName,
-                    subtitle: nil,
-                    showsProgress: true
-                )
-                .task { await model.start(reduceMotion: reduceMotion) }
-            case .onboarding:
-                OnboardingView {
-                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.32)) {
-                        model.showWelcome()
+            case .splash, .onboarding:
+                ZStack {
+                    OnboardingView {
+                        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.32)) {
+                            model.showWelcome()
+                        }
+                    }
+                    .opacity(model.startup == .onboarding ? 1 : 0)
+                    .allowsHitTesting(model.startup == .onboarding)
+                    .accessibilityHidden(model.startup != .onboarding)
+                    if model.startup == .splash {
+                        BrandScreen(
+                            title: appDisplayName,
+                            subtitle: nil,
+                            showsProgress: true
+                        )
+                        .transition(.opacity)
+                        .task { await model.start(reduceMotion: reduceMotion) }
                     }
                 }
             case .welcome:
@@ -156,7 +163,7 @@ private struct BrandScreen: View {
         VStack(spacing: showsProgress ? 8 : 16) {
             Group {
                 if showsProgress {
-                    CrumbLoadingIndicator(label: "Loading Crumbtrail", size: 44)
+                    CrumbLoadingIndicator(label: "Following the crumbs…", size: 44)
                 } else {
                     Image("CrumbMark").resizable().scaledToFit()
                         .frame(width: 48, height: 48)
@@ -164,7 +171,6 @@ private struct BrandScreen: View {
                 }
             }
             .frame(width: 72, height: 72)
-            .background(Color.recipeCard, in: Circle())
             Text(title)
                 .font(showsProgress ? .title.bold() : .largeTitle.bold())
                 .accessibilityAddTraits(.isHeader)
@@ -220,6 +226,7 @@ private struct OnboardingView: View {
                 Spacer()
                 if page != .save {
                     Button("Skip", action: onFinish)
+                        .font(.body.weight(.regular))
                         .frame(minWidth: 44, minHeight: 44)
                 }
             }
@@ -238,6 +245,7 @@ private struct OnboardingView: View {
                     if let previous = Page(rawValue: page.rawValue - 1) { show(previous) }
                 }
                 .frame(minWidth: 44, minHeight: 44)
+                .font(.body.weight(.regular))
                 .disabled(page == .discover)
                 .opacity(page == .discover ? 0 : 1)
                 .accessibilityHidden(page == .discover)
@@ -365,7 +373,7 @@ private struct OnboardingView: View {
                 }
                 .padding(.vertical, 8)
                 Divider()
-                Text("Italy, Mexico, and Japan").font(.caption)
+                Text("Italy, Mexico, and Japan").font(.caption).foregroundStyle(.secondary)
             }
             .padding(12)
             .overlay { RoundedRectangle(cornerRadius: 13).strokeBorder(.primary.opacity(0.15)) }
@@ -378,7 +386,7 @@ private struct OnboardingView: View {
         private var stampSheet: some View {
             VStack(spacing: 10) {
                 HStack {
-                    Text("The Crumb trail").font(.headline)
+                    Text("Crumbtrail").font(.headline)
                     Spacer()
                     Text("1 of 6 stamps").font(.caption).foregroundStyle(.secondary)
                 }
@@ -437,7 +445,7 @@ private struct OnboardingView: View {
 
 private struct ScreenHelpView: View {
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var model: RecipeModel
+    @EnvironmentObject private var model: RecipeViewModel
     @State private var showingRemoveAll = false
     let page: RecipeTab
 
@@ -483,7 +491,7 @@ private struct ScreenHelpView: View {
             .toolbar { ToolbarItem { Button("Done") { dismiss() } } }
         }
         .alert("Remove all saved dishes?", isPresented: $showingRemoveAll) {
-            Button("Remove all", role: .destructive, action: model.services.removeAllDishes)
+            Button("Remove all", role: .destructive, action: model.removeAllDishes)
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("This will clear your saved recipe collection.")
@@ -493,6 +501,8 @@ private struct ScreenHelpView: View {
 
 private struct AboutView: View {
     @Environment(\.dismiss) private var dismiss
+    @State private var showingDemo = false
+    @State private var showingDemoLoader = false
 
     var body: some View {
         NavigationStack {
@@ -502,6 +512,9 @@ private struct AboutView: View {
                         LabeledContent("Version", value: version)
                     }
                 }
+                Section("Demo") {
+                    Button("Reinstall") { showingDemo = true }
+                }
                 Section("Data and source") {
                     AboutLink(title: "TheMealDB", url: "https://www.themealdb.com/api.php")
                     AboutLink(title: "Yelp", url: "https://docs.developer.yelp.com/reference/v3_business_search")
@@ -510,6 +523,27 @@ private struct AboutView: View {
             }
             .navigationTitle("About")
             .toolbar { ToolbarItem { Button("Done") { dismiss() } } }
+        }
+        .fullScreenCover(isPresented: $showingDemo, onDismiss: { showingDemoLoader = false }) {
+            Group {
+                if showingDemoLoader {
+                    CrumbLoadingIndicator(label: "Following the crumbs…", size: 44)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else {
+                    OnboardingView { showingDemoLoader = true }
+                }
+            }
+            .background(Color.recipeBackground)
+            .tint(.recipeAccent)
+            .task(id: showingDemoLoader) {
+                guard showingDemoLoader else { return }
+                do {
+                    try await Task.sleep(for: .milliseconds(1_200))
+                    showingDemo = false
+                } catch {
+                    return
+                }
+            }
         }
     }
 }

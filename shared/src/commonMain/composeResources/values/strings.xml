@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="following_crumbs">Following the crumbs…</string>
     <string name="onboarding_brand">Crumbtrail</string>
     <string name="onboarding_discover_label">A taste of somewhere new</string>
     <string name="onboarding_discover_title">Follow the crumbs. Find your next favorite.</string>
@@ -41,7 +42,7 @@
     <string name="search_dishes">Search dishes</string>
     <string name="nearby_shops">Nearby shops</string>
     <string name="saved_dishes">Saved dishes</string>
-    <string name="cuisine_trail">Crumb trail</string>
+    <string name="cuisine_trail">Crumbtrail</string>
     <string name="cuisine_trail_hint">Follow a crumb to collect its country stamp.</string>
     <string name="cuisine_trail_progress">%1$d of %2$d stamps · %3$d total</string>
     <string name="cuisine_trail_complete">Round complete!</string>

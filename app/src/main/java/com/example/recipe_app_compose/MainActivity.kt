@@ -339,6 +339,7 @@ class MainActivity : ComponentActivity() {
                                 )
                                 .consumeWindowInsets(innerPadding),
                             toolbarPadding = innerPadding,
+                            initialLoadEnabled = !showOnboardingCompletion,
                         )
                     }
                     openInfoPage?.let { page ->

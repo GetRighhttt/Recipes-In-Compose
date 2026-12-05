@@ -78,4 +78,6 @@
     <string name="network_unavailable_message">Check your connection and try again. Crumbtrail will continue automatically when you’re back online.</string>
     <string name="try_again">Try again</string>
     <string name="open_network_settings">Network settings</string>
+    <string name="about_demo">Demo</string>
+    <string name="about_reinstall">Reinstall</string>
 </resources>

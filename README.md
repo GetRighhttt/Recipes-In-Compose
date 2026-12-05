@@ -30,7 +30,7 @@ I started this project as Recipe Compose to learn Jetpack Compose. It grew into 
 
 ## Architecture and technology
 
-The Kotlin Multiplatform `:shared` library contains StateFlow stores, domain and repository contracts, Ktor networking, Room KMP, and Preferences DataStore. Android renders shared Compose screens through the `:app` host. The iOS app renders native SwiftUI screens and receives store updates through `IosRecipeServices` on the main thread.
+The Kotlin Multiplatform `:shared` library contains StateFlow stores, domain and repository contracts, Ktor networking, Room KMP, and Preferences DataStore. Android renders shared Compose screens through the `:app` host. The iOS app renders native SwiftUI screens. `RecipeViewModel` receives shared updates through `IosRecipeServices` on the main thread and maps them into Swift presentation models. Country and recipe-detail view models own request state and retry actions. Views keep navigation, focus, and animation state.
 
 | Area | Implementation |
 | --- | --- |

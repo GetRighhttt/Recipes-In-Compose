@@ -109,6 +109,7 @@ fun RecipeScreen(
     modifier: Modifier = Modifier,
     topContentPadding: Dp = 0.dp,
     bottomContentPadding: Dp = 0.dp,
+    initialLoadEnabled: Boolean = true,
 ) {
     var initialLoadComplete by rememberSaveable { mutableStateOf(false) }
     val contentAlpha by animateFloatAsState(
@@ -116,8 +117,8 @@ fun RecipeScreen(
         animationSpec = tween(180),
         label = "Explore entrance",
     )
-    LaunchedEffect(Unit) {
-        if (!initialLoadComplete) {
+    LaunchedEffect(initialLoadEnabled) {
+        if (initialLoadEnabled && !initialLoadComplete) {
             delay(1_200)
             initialLoadComplete = true
         }
