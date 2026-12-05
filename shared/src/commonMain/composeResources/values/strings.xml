@@ -31,7 +31,6 @@
     <string name="cuisine_trail_catalog_complete">You’ve collected every country stamp.</string>
     <string name="cuisine_trail_next_stop">Next stop · %1$s</string>
     <string name="cuisine_trail_stamp_collected">%1$s stamp collected</string>
-    <string name="back_to_trail">Back to trail</string>
     <string name="cuisines_explored">%1$d cuisines explored</string>
     <string name="cuisine_explored">Explored</string>
     <string name="all_crumbs">All countries</string>
